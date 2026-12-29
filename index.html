@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#070b16">
+<link rel="icon" href="icon-192.png">
+<title>Ascenso: misiones de entrenamiento</title>
+<meta name="claude:search" content="Ascenso es una app de entrenamiento con estética de videojuego de rol. Se completan misiones de fuerza y resistencia, se anotan series, se gana XP y se sube de rango. Incluye temporizador de descanso, historial y pruebas de jefe.">
+<style>
+:root{--bg:#070b16;--card:#0f1730;--line:#24345f;--tx:#e8eeff;--mu:#8fa0c9;--ac:#4cc9ff;--ac2:#8b6cff;--ok:#3ddc97}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(120% 60% at 50% 0,#14224a,var(--bg) 70%) fixed;color:var(--tx);font:16px/1.45 system-ui,sans-serif;color-scheme:dark}
+main{max-width:520px;margin:auto;padding:14px 14px 180px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 0 22px #4cc9ff14}
+h1,h2,h3{margin:0 0 6px;line-height:1.2}h2{font-size:18px}h3{font-size:16px}
+.mu{color:var(--mu);font-size:14px}.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+button{font:inherit;color:var(--tx);background:#18254a;border:1px solid var(--line);border-radius:10px;padding:11px 14px;min-height:44px}
+button.p{background:linear-gradient(90deg,var(--ac),var(--ac2));color:#050814;border:0;font-weight:700;width:100%;margin-top:8px}
+button.ok{background:var(--ok);color:#04150d;border:0;font-weight:700}
+input{font:inherit;width:72px;padding:9px;border-radius:9px;border:1px solid var(--line);background:#0a1024;color:var(--tx);text-align:center}
+.bar{height:9px;background:#0a1024;border-radius:9px;overflow:hidden;margin:5px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2))}
+.rank{width:66px;height:66px;flex:none;display:grid;place-items:center;font-size:34px;font-weight:800;border:2px solid var(--ac);border-radius:16px;text-shadow:0 0 12px var(--ac);box-shadow:0 0 18px #4cc9ff66}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#080d1cf2;border-top:1px solid var(--line)}
+nav button{flex:1}nav button.on{border-color:var(--ac);color:var(--ac)}
+#rest{position:fixed;left:14px;right:14px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:492px;margin:auto;background:#14224a;border:1px solid var(--ac);border-radius:14px;padding:10px 14px}
+.set{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px}
+ul{padding-left:18px;margin:6px 0}[hidden]{display:none!important}
+header{display:flex;align-items:flex-end;justify-content:space-between;padding:26px 8px 4px}header h1{font-size:34px}
+.card{border-radius:26px;padding:18px;animation:in .25s ease-out}button{border-radius:22px;transition:transform .1s}button:active{transform:scale(.95)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:0;font-size:13px;background:none;border-color:transparent;padding:6px}nav button span{font-size:22px}nav button.on{background:#18254a}
+#win{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#050814e6;z-index:9;animation:in .3s}#win b{font-size:44px;color:var(--ac);text-shadow:0 0 22px var(--ac);animation:pop .6s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style></head><body>
+<main><header><h1 id="title">Misiones</h1><button id="full" aria-label="Pantalla completa">⛶</button></header><div id="view" class="card">Cargando el sistema…</div></main>
+<div id="rest" class="row" hidden></div>
+<nav id="nav"></nav>
+<div id="win" hidden></div>
+<script>
+const Q={
+A:{d:1,n:'Lunes · Fuerza de empuje',ex:['flex','fondos','militar','zancada','plancha'],fin:'6 min: cada minuto, 8 sentadillas + 5 flexiones y descansa el resto.'},
+B:{d:3,n:'Miércoles · Tirón y core',ex:['dom','neg','remo','curl','elev'],fin:'6 min: cada minuto, 20 s colgado de la barra + 10 escaladores por pierna.'},
+C:{d:6,n:'Sábado · Cuerpo completo',ex:['goblet','rumano','dom','flex','remo','thruster'],fin:'Jefe de resistencia, 3 rondas suaves: 8 burpees sin salto, 12 sentadillas, 20 s plancha.'}};
+const E={
+fondos:['Fondos en barras',3,4,3,12,120,null,'Hombros abajo; baja solo hasta que los codos lleguen a 90°. Si no salen, salta arriba y baja en 4 segundos.'],
+flex:['Flexiones',4,8,6,20,75,null,'Cuerpo recto. Si llegas a 20, baja en 3 segundos.'],
+press:['Press en suelo con mancuernas',3,10,8,15,90,12,'Codos a unos 45° del cuerpo.'],
+militar:['Press militar de pie',3,8,6,12,90,8,'Aprieta abdomen y glúteos, sin arquear la espalda.'],
+zancada:['Zancada hacia atrás (por pierna)',3,8,8,14,75,8,'Paso largo y torso firme.'],
+plancha:['Plancha (segundos)',3,30,20,75,45,null,'Cadera alineada; respira.'],
+dom:['Dominadas',5,2,1,8,120,null,'Empieza colgado con brazos estirados. Descansa bien.'],
+neg:['Dominadas negativas',3,3,2,6,120,null,'Sube con un salto o una silla y baja en 5 segundos.'],
+remo:['Remo con mancuerna (por brazo)',4,10,8,15,75,12,'Apóyate en una silla firme y lleva el codo a la cadera.'],
+curl:['Curl de bíceps',3,10,8,15,60,7,'Sin balancear el cuerpo.'],
+elev:['Elevación de rodillas colgado',3,8,6,15,75,null,'Sube sin impulso.'],
+goblet:['Sentadilla goblet',3,12,10,18,90,14,'Una mancuerna pegada al pecho.'],
+rumano:['Peso muerto rumano',3,10,8,14,90,12,'Cadera atrás, espalda neutra.'],
+thruster:['Sentadilla con press',3,8,8,14,90,7,'Usa el impulso de las piernas.']};
+const KEY='asc_v1',SK='asc_ses';
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const blank=()=>({log:[],t:{},u:0});
+let S=ls.get(KEY)||blank(),ses=ls.get(SK),tab='hoy',ref=null,sync='Guardado solo en este teléfono.';
+const $=i=>document.getElementById(i);
+const tg=id=>S.t[id]||{r:E[id][2],kg:E[id][6]};
+const xp=()=>S.log.reduce((a,l)=>a+l.xp,0);
+const day=t=>Math.floor((t-new Date(t).getTimezoneOffset()*6e4)/864e5);
+function streak(){let n=0,prev=day(Date.now());for(const l of [...S.log].sort((a,b)=>b.id-a.id)){if(l.q==='T'||l.q==='D'||l.q==='L')continue;if(prev-day(l.id)>4)break;n++;prev=day(l.id)}return n}
+const stat=k=>5+Math.floor(S.log.reduce((a,l)=>a+((l.s||{})[k]||0),0)/(k==='res'?3:40));
+function header(){const x=xp(),lv=1+Math.floor(x/500),R=[[35,'S'],[25,'A'],[17,'B'],[10,'C'],[5,'D'],[1,'E']].find(r=>lv>=r[0])[1];
+return `<div class="card row"><div class="rank">${R}</div><div style="flex:1"><h2>Nivel ${lv}</h2><div class="bar"><i style="width:${x%500/5}%"></i></div><div class="mu">${x%500}/500 XP · Racha: ${streak()}</div></div></div>`}
+const DT=[[20,'Colgado'],[30,'Plancha'],null,null,[15,'Sostén'],[180,'Movilidad']],DK='asc_daily',DL=['Colgarte de la barra · 3 × 20 s','Plancha · 3 × 30 s','Dead bug · 2 × 8 por lado','Puente de glúteos · 2 × 15','Sostenerte en barras · 3 × 15 s','Movilidad de cadera y tobillos · 3 min'];
+const dd=()=>{const d=ls.get(DK);return d&&d.day===day(Date.now())?d:{day:day(Date.now()),c:[]}};
+function daily(){const L=S.log.filter(l=>l.q==='D'),days=new Set(L.map(l=>day(l.id))),now=day(Date.now()),c=dd().c;let n=0,prev=now;for(const d of [...days].sort((a,b)=>b-a)){if(prev-d>2)break;n++;prev=d}
+let h=`<div class="card"><h2>Misión diaria (10 min)</h2><div class="mu">Racha diaria: ${n} · puedes descansar un día sin perderla. Sáltala si algo duele.</div>`;
+if(days.has(now))return h+'<div style="margin-top:8px;color:var(--ok)"><b>✓ Completada hoy</b></div></div>';
+DL.forEach((t,i)=>h+=`<div class="set"><span style="flex:1">${t}</span>${DT[i]?tbtn(...DT[i]):''}<button class="${c[i]?'ok':''}" data-a="daily" data-i="${i}" aria-label="Marcar ${t}">${c[i]?'✓':'Marcar'}</button></div>`);
+return h+'</div>'}
+const RAIN={1:['Cardio suave',4,['Jumping jacks (o pasos abriendo piernas)','Sentadillas','Escaladores lentos','Zancadas alternas','Sombra de boxeo']],
+2:['Bajo impacto',5,['Pasos laterales','Rodillas arriba caminando','Subir a un escalón firme','Sombra de boxeo']]};
+let rn=null,rt=null,open=false;
+function rainView(){const rd=S.log.some(l=>l.q==='L'&&day(l.id)===day(Date.now()));
+let h='<div class="card"><h2>Está lloviendo</h2>';
+if(rn){const o=RAIN[rn.k];h+=`<div class="mu">${o[0]}</div><h3 id="rph" style="margin-top:8px"></h3><div id="rsec" style="font-size:52px;font-weight:800;text-align:center"></div><div class="mu" id="rnext"></div><button class="p" data-a="rskip">Saltar ⏭</button><button data-a="rstop" style="width:100%;margin-top:8px">Detener</button>`}
+else if(rd)h+='<div style="color:var(--ok)"><b>✓ Cardio de hoy completado.</b></div><div class="mu">Estira 5 min y termina con tu misión diaria.</div>';
+else if(open){h+='<div class="mu">Reemplaza el running: 5 min de calentamiento (marcha y círculos), 20 min de cardio, 40 s de trabajo y 20 s de pausa. Luego tu misión diaria. Deja la pantalla encendida.</div>';for(const k in RAIN)h+=`<h3 style="margin-top:12px">${k}. ${RAIN[k][0]}</h3><div class="mu">${RAIN[k][1]} rondas: ${RAIN[k][2].join(' · ')}</div><button class="p" data-a="rgo" data-k="${k}">Empezar</button>`}
+else h+='<div class="mu">Cardio en casa para reemplazar el running.</div><button class="p" data-a="ropen">Ver opciones</button>';
+return h+'</div>'}
+function rstopNow(){clearInterval(rt);rn=null}
+function rtick(){if(!rn)return;const o=RAIN[rn.k],ex=o[2],t=Math.floor((Date.now()-rn.t)/1000),warm=300,total=warm+o[1]*ex.length*60;
+if(t>=total){beep(1320,.8);rstopNow();S.log.push({id:Date.now(),q:'L',xp:60,s:{res:4}});save();navigator.vibrate&&navigator.vibrate([400,150,400]);draw();return}
+let name,left,next,key;if(t<warm){name='Calentamiento';left=warm-t;next='Luego: '+ex[0];key='w'}else{const u=t-warm,i=Math.floor(u/60),work=u%60<40;name=work?ex[i%ex.length]:'Pausa';left=(work?40:60)-u%60;next=`Ronda ${Math.floor(i/ex.length)+1} de ${o[1]}`+(i+1<o[1]*ex.length?' · sigue: '+ex[(i+1)%ex.length]:'');key=i+(work?'a':'b')}
+if(rn.key&&rn.key!==key)navigator.vibrate&&navigator.vibrate(250);if(left<=3&&rn.b!==key+left){rn.b=key+left;beep()}if(rn.key&&rn.key!==key)beep(1320,.5);
+rn.key=key;rn.left=left;
+if($('rph')){$('rph').textContent=name;$('rsec').textContent=left>=60?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):left;$('rnext').textContent=next}}
+function home(){const w=new Date().getDay(),today=Object.keys(Q).find(k=>Q[k].d===w);
+let h=header()+`<div class="card"><h2>${today?'Misión de hoy disponible':'Hoy toca correr o descansar'}</h2><div class="mu">Unos 45 min. Para si sientes dolor punzante, mareo o dolor en el pecho.</div></div>`;
+h+=daily()+rainView();
+for(const k in Q){h+=`<div class="card"><h3>${Q[k].n}${k===today?' ⚡':''}</h3><div class="mu">${Q[k].ex.map(i=>E[i][0]).join(' · ')}</div><button class="${k===today?'p':''}" data-a="start" data-k="${k}" style="margin-top:8px">${ses&&ses.q===k?'Continuar':'Aceptar misión'}</button></div>`}
+return h}
+function session(){const q=Q[ses.q];let h=`<div class="card"><h2>${q.n}</h2><h3>Calentamiento (8 min)</h3><ul class="mu"><li>3 min de marcha o saltos suaves</li><li>Círculos de hombros y cadera</li><li>2 rondas: 10 sentadillas, 5 flexiones inclinadas, 15 s colgado</li></ul>${tbtn(480,'Calentamiento')}</div>`;
+for(const id of q.ex){const e=E[id],t=ses.t[id]||(ses.t[id]={...tg(id)});h+=`<div class="card"><h3>${e[0]}</h3><div class="mu">${e[1]} series × ${t.r} · descanso ${e[5]} s<br>${e[7]}</div>`;
+if(t.kg!=null)h+=`<div class="set"><span>Peso por mancuerna (kg)</span><input type="number" inputmode="decimal" min="1" max="21" step="0.5" value="${t.kg}" data-kg="${id}"></div>`;
+for(let i=0;i<e[1];i++){const v=(ses.done[id]||[])[i];h+=`<div class="set"><span>Serie ${i+1}</span><input type="number" inputmode="numeric" min="0" id="r_${id}_${i}" value="${v??t.r}" aria-label="Logrado serie ${i+1}">${id==='plancha'?`<button data-a="plank" data-k="${id}" data-i="${i}" aria-label="Temporizador de plancha">⏱</button>`:''}<button class="${v!=null?'ok':''}" data-a="set" data-k="${id}" data-i="${i}">${v!=null?'✓ Hecha':'Marcar'}</button></div>`}
+h+='</div>'}
+return h+`<div class="card"><h3>Remate de resistencia</h3><div class="mu">${q.fin}</div>${tbtn(360,'Remate',60)}<div class="set"><span>${ses.fin?'Completado':'Pendiente'}</span><button class="${ses.fin?'ok':''}" data-a="fin">${ses.fin?'✓ Hecho':'Marcar'}</button></div><h3 style="margin-top:12px">Vuelta a la calma</h3><div class="mu">5 min: estira pecho, espalda, cadera y piernas.</div>${tbtn(300,'Estiramiento')}</div><button class="p" data-a="finish">Completar misión</button><button data-a="cancel" style="width:100%;margin-top:8px">${ses.ask?'Toca otra vez para descartar':'Abandonar'}</button>`}
+function progress(){let h=header()+`<div class="card"><h2>Atributos</h2>`;
+for(const [k,n] of [['fue','Fuerza'],['res','Resistencia'],['core','Core']])h+=`<div class="row"><span>${n}</span><b>${stat(k)}</b></div><div class="bar"><i style="width:${Math.min(100,stat(k))}%"></i></div>`;
+h+=`</div><div class="card"><h2>Historial</h2>`;
+const L=[...S.log].sort((a,b)=>b.id-a.id).slice(0,30);
+h+=L.length?L.map(l=>`<div class="row mu"><span>${new Date(l.id).toLocaleDateString('es-EC')} · ${l.q==='L'?'Cardio en casa':l.q==='D'?'Misión diaria':l.q==='R'?`Jefe especial ${+l.n}`:l.q==='T'?`Prueba: ${+l.f} flex, ${+l.d} dom, ${+l.p} s`:Q[l.q].n.split('·')[1]}</span><b>+${+l.xp}</b></div>`).join(''):'<div class="mu">Aún no hay misiones completadas.</div>';
+return h+`</div><div class="card"><h2>Copia de seguridad</h2><div class="mu">Tu progreso vive solo en este teléfono. Guarda una copia cada semana.</div><button class="p" data-a="exp">Guardar copia</button><div class="mu" style="margin-top:12px">Restaurar desde una copia:</div><input type="file" id="imp" accept=".json,application/json" style="width:100%"></div><div class="mu">${sync}</div>`}
+function boss(){const T=S.log.filter(l=>l.q==='T').sort((a,b)=>a.id-b.id),last=T[T.length-1];
+return header()+`<div class="card"><h2>Prueba del jefe</h2><div class="mu">Hazla una vez cada 4 semanas, descansado y con buena técnica. Ajusta tus objetivos.</div>
+<div class="set"><span>Flexiones seguidas</span><input id="bf" type="number" inputmode="numeric" value="${last?+last.f:12}"></div>
+<div class="set"><span>Dominadas seguidas</span><input id="bd" type="number" inputmode="numeric" value="${last?+last.d:3}"></div>
+<div class="set"><span>Plancha (segundos)</span><input id="bp" type="number" inputmode="numeric" value="${last?+last.p:45}"></div>
+<button class="p" data-a="boss">Registrar resultado</button></div>`+T.slice(-6).reverse().map(l=>`<div class="card mu">${new Date(l.id).toLocaleDateString('es-EC')}: ${+l.f} flexiones · ${+l.d} dominadas · ${+l.p} s</div>`).join('')}
+const RK='asc_raid',LV=[25,50,75,100];let raid=ls.get(RK),quit=false;
+function special(){const R=S.log.filter(l=>l.q==='R'),done=Math.max(0,...R.map(l=>l.n)),last=Math.max(0,...R.map(l=>l.id)),wait=Math.ceil(7-(day(Date.now())-day(last||0)));
+let h='<div class="card"><h2>Jefe especial: el reto de los 100</h2><div class="mu">Flexiones y sentadillas en total, en las series que quieras. Hazlo en lugar de una misión, máximo una vez por semana. Detente antes de perder la técnica.</div>';
+if(raid){h+=`<h3 style="margin-top:12px">Nivel ${raid.n}</h3>`;for(const[k,t]of[['f','Flexiones'],['s','Sentadillas']])h+=`<div class="row"><span>${t}</span><b>${raid[k]}/${raid.n}</b></div><div class="bar"><i style="width:${raid[k]/raid.n*100}%"></i></div><div class="set">${[-1,1,5,10].map(v=>`<button data-a="add" data-k="${k}" data-i="${v}" style="flex:1">${v>0?'+':''}${v}</button>`).join('')}</div>`;
+return h+(raid.f>=raid.n&&raid.s>=raid.n?'<button class="p" data-a="rwin">Jefe derrotado</button>':'')+`<button data-a="rquit" style="width:100%;margin-top:8px">${quit?'Toca otra vez para descartar':'Abandonar'}</button></div>`}
+for(const n of LV){const ok=n<=done,open=n<=done+25;h+=`<div class="set"><span>${n} + ${n}${ok?' ✓':''}</span><button data-a="rstart" data-i="${n}" ${!open||(last&&wait>0)?'disabled style="opacity:.4"':''}>${!open?'Bloqueado':last&&wait>0?`En ${wait} días`:ok?'Repetir':'Desafiar'}</button></div>`}
+return h+'</div>'}
+let seen=xp();
+function celebrate(){const x=xp();if(x>seen){const lv=v=>1+Math.floor(v/500),up=lv(x)>lv(seen),w=$('win');w.innerHTML=`<div><b style="display:block">${up?'¡Subiste de nivel!':'¡Misión completada!'}</b><h2>+${x-seen} XP${up?' · Nivel '+lv(x):''}</h2><div class="mu">Toca para continuar</div></div>`;w.hidden=false;beep(660,.15);setTimeout(()=>beep(990,.15),160);setTimeout(()=>beep(1320,.4),320)}seen=x}
+function draw(){celebrate();$('title').textContent=tab==='hoy'?'Misiones':tab==='prog'?'Progreso':'Jefe';setTimeout(rtick);$('view').className='';$('view').innerHTML=ses&&tab==='hoy'?session():tab==='hoy'?home():tab==='prog'?progress():special()+boss().slice(header().length);
+$('nav').innerHTML=[['hoy','Misiones','⚔️'],['prog','Progreso','📈'],['jefe','Jefe','👹']].map(([k,n,ic])=>`<button class="${tab===k?'on':''}" data-a="tab" data-k="${k}"><span aria-hidden="true">${ic}</span>${n}</button>`).join('')}
+let writing=Promise.resolve();
+function save(){S.u=Date.now();ls.set(KEY,S);if(ref){const copy=JSON.parse(JSON.stringify(S));writing=writing.then(()=>ref.set(copy)).then(()=>sync='Progreso guardado en tu cuenta.').catch(()=>sync='No se pudo guardar en la nube; queda en este teléfono.')}}
+let tm=null,ac=null;
+function beep(f=880,d=.15){try{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+function rest(sec,label='Descanso',prep=0,every=0){let last=0,go=!prep;const end=Date.now()+(sec+prep)*1000,b=$('rest');clearInterval(tm);b.hidden=false;
+const tick=()=>{let s=Math.ceil((end-Date.now())/1000);if(s<=0){clearInterval(tm);b.hidden=true;navigator.vibrate&&navigator.vibrate([300,100,300]);beep(1320,.6);return}
+const p=s>sec;if(!p&&!go){go=true;beep(1320,.5)}const v=p?s-sec:s;if(s!==last){if(v<=3)beep();else if(every&&!p&&s<sec&&s%every===0)beep(1320,.5);last=s}
+b.innerHTML=`<b>${p?'Prepárate':label}: ${v>=60?Math.floor(v/60)+':'+String(v%60).padStart(2,'0'):v+' s'}</b><button data-a="skip">Saltar</button>`};tick();tm=setInterval(tick,250)}
+const tbtn=(sec,label,every=0)=>`<button data-a="timer" data-k="${sec}" data-i="${every}" data-l="${label}">⏱ ${sec<60?sec+' s':sec/60+' min'}</button>`;
+function finish(){const q=Q[ses.q];let sets=0;const s={fue:0,res:0,core:0};
+for(const id of q.ex){const e=E[id],d=(ses.done[id]||[]).filter(v=>v!=null),t={...(ses.t[id]||tg(id))};sets+=d.length;
+const sum=d.reduce((a,b)=>a+b,0);if(id==='plancha'||id==='elev')s.core+=id==='plancha'?sum/3:sum*2;else s.fue+=sum;
+if(d.length===e[1]){if(d.every(v=>v>=t.r)){t.r+=id==='plancha'?5:1;if(t.r>e[4]){if(t.kg!=null&&t.kg<21){t.kg=Math.min(21,t.kg+1);t.r=e[3]}else t.r=e[4]}}else if(d.some(v=>v<t.r-2))t.r=Math.max(e[3]>2?e[3]:1,t.r-1)}
+S.t[id]=t}
+if(!sets&&!ses.fin){ses=null;ls.set(SK,null);return}
+s.res=(ses.fin?3:0)+Math.floor(sets/6);
+const total=q.ex.reduce((a,i)=>a+E[i][1],0),full=sets===total&&ses.fin;
+S.log.push({id:Date.now(),q:ses.q,xp:sets*10+(ses.fin?50:0)+(full?100:0),s});ses=null;ls.set(SK,null);save();tab='prog'}
+$('win').onclick=()=>$('win').hidden=true;
+document.addEventListener('click',ev=>{if(ev.target.closest('#full')){const fail=()=>$('full').textContent='No disponible';try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(fail)}catch(e){fail()}return}
+const b=ev.target.closest('button');if(!b)return;const{a,k,i}=b.dataset;
+try{ac=ac||new AudioContext();ac.resume()}catch(e){}
+if(a==='timer'){rest(+k,b.dataset.l,5,+i);return}
+if(a==='plank'){rest(Math.max(1,+$(`r_${k}_${i}`).value||30),'Plancha',5);return}
+if(a==='exp'){const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='ascenso-copia.json';l.click();setTimeout(()=>URL.revokeObjectURL(u),1000);return}
+if(a==='skip'){clearInterval(tm);$('rest').hidden=true;return}
+if(a==='tab'){tab=k;scrollTo(0,0)}
+if(a==='start'){if(!ses||ses.q!==k){ses={q:k,done:{},fin:false,t:{}};Q[k].ex.forEach(id=>ses.t[id]={...tg(id)})}scrollTo(0,0)}
+if(a==='set'){const d=ses.done[k]||(ses.done[k]=[]);if(d[i]!=null)d[i]=null;else{d[i]=Math.max(0,+$(`r_${k}_${i}`).value||0);rest(E[k][5])}}
+if(a==='fin')ses.fin=!ses.fin;
+if(a==='finish'){finish();clearInterval(tm);$('rest').hidden=true;scrollTo(0,0)}
+if(a==='cancel'){if(ses.ask){ses=null;clearInterval(tm);$('rest').hidden=true}else ses.ask=true}
+if(a==='daily'&&!S.log.some(l=>l.q==='D'&&day(l.id)===day(Date.now()))){const d=dd();d.c[i]=!d.c[i];ls.set(DK,d);if(DL.every((_,j)=>d.c[j])){S.log.push({id:Date.now(),q:'D',xp:40,s:{core:5}});save()}}
+if(a==='ropen')open=true;
+if(a==='rgo'){rn={k,t:Date.now()};clearInterval(rt);rt=setInterval(rtick,500);navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}
+if(a==='rstop')rstopNow();
+if(a==='rskip'&&rn){rtick();if(rn)rn.t-=rn.left*1000;rtick()}
+if(a==='rstart'){raid={n:+i,f:0,s:0};quit=false}
+if(a==='add'&&raid)raid[k]=Math.min(raid.n,Math.max(0,raid[k]+ +i));
+if(a==='rquit'){if(quit){raid=null;quit=false}else quit=true}
+if(a==='rwin'&&raid){S.log.push({id:Date.now(),q:'R',n:raid.n,xp:raid.n*4,s:{fue:raid.n*2,res:2}});raid=null;save();tab='prog'}
+ls.set(RK,raid);
+if(a==='boss'){const f=Math.max(0,+$('bf').value||0),d=Math.max(0,+$('bd').value||0),p=Math.max(0,+$('bp').value||0);
+S.t.flex={r:Math.min(20,Math.max(6,Math.round(f*.65))),kg:null};S.t.dom={r:Math.min(8,Math.max(1,Math.round(d*.6))),kg:null};S.t.plancha={r:Math.min(75,Math.max(20,Math.round(p*.65))),kg:null};
+S.log.push({id:Date.now(),q:'T',xp:150,f,d,p});save();tab='prog'}
+if(ses)ls.set(SK,ses);else ls.set(SK,null);draw()});
+document.addEventListener('change',ev=>{const id=ev.target.dataset.kg;if(id&&ses){ses.t[id].kg=Math.min(21,Math.max(1,+ev.target.value||ses.t[id].kg));ls.set(SK,ses)}});
+document.addEventListener('input',ev=>{const m=ev.target.id.match(/^r_(\w+)_(\d)$/);if(m&&ses&&ses.done[m[1]]&&ses.done[m[1]][m[2]]!=null){ses.done[m[1]][m[2]]=Math.max(0,+ev.target.value||0);ls.set(SK,ses)}});
+document.addEventListener('change',async ev=>{if(ev.target.id!=='imp'||!ev.target.files[0])return;try{const d=JSON.parse(await ev.target.files[0].text());if(!Array.isArray(d.log))throw 0;
+const good=d.log.filter(l=>l&&['A','B','C','T','R','D','L'].includes(l.q)&&+l.id&&Number.isFinite(l.xp)),m=new Map([...S.log,...good].map(l=>[l.id,l]));S.log=[...m.values()];
+for(const k in d.t||{})if(E[k]&&Number.isFinite(d.t[k].r))S.t[k]={r:d.t[k].r,kg:Number.isFinite(d.t[k].kg)?d.t[k].kg:null};seen=xp();save();sync='Copia restaurada.'}catch(e){sync='Ese archivo no es una copia válida.'}draw()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+navigator.storage&&navigator.storage.persist&&navigator.storage.persist();
+draw();
+(async()=>{try{if(!window.claude)return;const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;
+const doc=db.doc('data/users/'+await user.id()+'/state'),snap=await doc.get();
+const R=snap.exists?snap.data():null;
+if(R){const m=new Map([...(R.log||[]),...S.log].map(l=>[l.id,l]));S={log:[...m.values()],t:JSON.parse(JSON.stringify((R.u||0)>S.u?R.t:S.t)),u:Math.max(S.u,R.u||0)};ls.set(KEY,S)}
+ref=doc;seen=xp();sync='Progreso guardado en tu cuenta.';if(S.log.length)save();if(!ses||tab!=='hoy')draw();else header()}catch(e){}})();
+</script></body></html>

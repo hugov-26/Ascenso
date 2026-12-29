@@ -24,6 +24,8 @@ nav button{flex:1}nav button.on{border-color:var(--ac);color:var(--ac)}
 #rest{position:fixed;left:14px;right:14px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:492px;margin:auto;background:#14224a;border:1px solid var(--ac);border-radius:14px;padding:10px 14px}
 .set{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px}
 ul{padding-left:18px;margin:6px 0}[hidden]{display:none!important}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0}.cal button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:6px 0;min-height:104px;border-radius:12px;font-size:15px}.cal button.now{border-color:var(--ac)}.cal button:disabled{opacity:.4}
+.med{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.med button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px;text-align:center}.med span{font-size:30px}.med small{color:var(--mu);font-size:12px}.med .lock{opacity:.5}.med .on{border:2px solid var(--ac)}
 header{display:flex;align-items:flex-end;justify-content:space-between;padding:26px 8px 4px}header h1{font-size:34px}
 .card{border-radius:26px;padding:18px;animation:in .25s ease-out}button{border-radius:22px;transition:transform .1s}button:active{transform:scale(.95)}
 nav button{display:flex;flex-direction:column;align-items:center;gap:0;font-size:13px;background:none;border-color:transparent;padding:6px}nav button span{font-size:22px}nav button.on{background:#18254a}
@@ -95,8 +97,42 @@ const xp=()=>S.log.reduce((a,l)=>a+l.xp,0);
 const day=t=>Math.floor((t-new Date(t).getTimezoneOffset()*6e4)/864e5);
 function streak(){let n=0,prev=day(Date.now());for(const l of [...S.log].sort((a,b)=>b.id-a.id)){if(l.q==='T'||l.q==='D'||l.q==='L')continue;if(prev-day(l.id)>4)break;n++;prev=day(l.id)}return n}
 const stat=k=>5+Math.floor(S.log.reduce((a,l)=>a+((l.s||{})[k]||0),0)/(k==='res'?3:40));
+// Calendario semanal y medallas
+let wk=0;
+const monday=d=>d-(d+3)%7;
+const strength=()=>S.log.filter(l=>'ABCR'.includes(l.q));
+function calendar(){const today=day(Date.now()),start=monday(today)+wk*7,marks=S.c||{};
+const fmt=d=>new Date(d*864e5).toLocaleDateString('es-EC',{day:'numeric',month:'short',timeZone:'UTC'});
+let h=`<div class="card"><h2>Calendario</h2><div class="row"><button data-a="week" data-k="-1" aria-label="Semana anterior">‹</button><b>${fmt(start)} – ${fmt(start+6)}</b><button data-a="week" data-k="1" aria-label="Semana siguiente" ${wk>=0?'disabled style="opacity:.4"':''}>›</button></div><div class="cal">`;
+['L','M','M','J','V','S','D'].forEach((n,i)=>{const d=start+i,L=S.log.filter(l=>day(l.id)===d),ic=[];
+if(L.some(l=>'ABCR'.includes(l.q)))ic.push('💪');if(L.some(l=>l.q==='L'))ic.push('🌧️');if(marks[d]==='run')ic.push('🏃');if(marks[d]==='rest')ic.push('😴');if(L.some(l=>l.q==='D'))ic.push('✅');
+h+=`<button class="${d===today?'now':''}" data-a="mark" data-k="${d}" ${d>today?'disabled':''} aria-label="${fmt(d)}"><small>${n}</small><b>${new Date(d*864e5).getUTCDate()}</b><span>${ic.join('<br>')}</span></button>`});
+const inW=d=>d>=start&&d<start+7,f=strength().filter(l=>inW(day(l.id))).length,r=Object.keys(marks).filter(d=>inW(+d)&&marks[d]==='run').length;
+return h+`</div><div class="mu">Fuerza: ${f}/3 · Running: ${r}</div><div class="mu">Toca un día para marcar: 🏃 running → 😴 descanso → vacío. 💪 fuerza, 🌧️ cardio en casa y ✅ diaria se marcan solos.</div></div>`}
+function best(dates,gap){let max=0,n=0,prev=null;for(const d of [...new Set(dates)].sort((a,b)=>a-b)){n=prev!==null&&d-prev<=gap?n+1:1;prev=d;max=Math.max(max,n)}return max}
+function medals(){const s=strength(),T=S.log.filter(l=>l.q==='T'),R=S.log.filter(l=>l.q==='R'),x=xp(),weeks={};
+s.filter(l=>l.q!=='R').forEach(l=>{const w=monday(day(l.id));(weeks[w]=weeks[w]||new Set()).add(l.q)});
+const top=(L,k)=>Math.max(0,...L.map(l=>+l[k]||0));
+return [['m1','🥉','Primer paso','Completa tu primera misión de fuerza',s.length,1,'Aspirante'],
+['m10','🥈','Constancia','Completa 10 misiones de fuerza',s.length,10,'Constante'],
+['m50','🥇','Veterano','Completa 50 misiones de fuerza',s.length,50,'Veterano'],
+['week','📅','Semana perfecta','Haz las 3 misiones en una semana',Math.max(0,...Object.values(weeks).map(w=>w.size)),3,'Imparable'],
+['d7','🔥','Disciplina','Racha diaria de 7',best(S.log.filter(l=>l.q==='D').map(l=>day(l.id)),2),7,'Disciplinado'],
+['rain','🌧️','Sin excusas','Completa un cardio de lluvia',S.log.filter(l=>l.q==='L').length,1,'Sin Excusas'],
+['run','🏃','Corredor','Marca 10 días de running',Object.values(S.c||{}).filter(v=>v==='run').length,10,'Corredor'],
+['f20','💥','Empuje firme','20 flexiones en la prueba del jefe',top(T,'f'),20,'Muro de Hierro'],
+['d4','🧗','Una más','4 dominadas en la prueba del jefe',top(T,'d'),4,'Escalador'],
+['d8','🦅','Dominador','8 dominadas en la prueba del jefe',top(T,'d'),8,'Dominador'],
+['r25','⚔️','Cazajefes','Vence el reto de 25',top(R,'n'),25,'Cazajefes'],
+['r100','👑','Los 100','Vence el reto de 100',top(R,'n'),100,'Leyenda'],
+['lv5','🔷','Rango D','Llega al nivel 5',1+Math.floor(x/500),5,'Cazador D'],
+['lv10','💎','Rango C','Llega al nivel 10',1+Math.floor(x/500),10,'Cazador C']].map(([id,ic,n,d,v,goal,title])=>({id,ic,n,d,v,goal,title,ok:v>=goal}))}
+function medalView(){const M=medals();let h=`<div class="card"><h2>Medallas ${M.filter(m=>m.ok).length}/${M.length}</h2><div class="mu">Toca una medalla ganada para usar su título.</div><div class="med">`;
+for(const m of M)h+=`<button data-a="title" data-k="${m.id}" class="${m.ok?'':'lock'} ${S.title===m.id?'on':''}" ${m.ok?'':'disabled'}><span>${m.ok?m.ic:'🔒'}</span><b>${m.n}</b><small>${m.d}${m.ok?' · Título: '+m.title:' ('+Math.min(m.v,m.goal)+'/'+m.goal+')'}</small></button>`;
+return h+'</div></div>'}
+const titleName=()=>{const m=medals().find(m=>m.id===S.title&&m.ok);return m?m.title:'Sin título'};
 function header(){const x=xp(),lv=1+Math.floor(x/500),R=[[35,'S'],[25,'A'],[17,'B'],[10,'C'],[5,'D'],[1,'E']].find(r=>lv>=r[0])[1];
-return `<div class="card row"><div class="rank">${R}</div><div style="flex:1"><h2>Nivel ${lv}</h2><div class="bar"><i style="width:${x%500/5}%"></i></div><div class="mu">${x%500}/500 XP · Racha: ${streak()}</div></div></div>`}
+return `<div class="card row"><div class="rank">${R}</div><div style="flex:1"><h2>Nivel ${lv}</h2><div class="mu">🎖️ ${titleName()}</div><div class="bar"><i style="width:${x%500/5}%"></i></div><div class="mu">${x%500}/500 XP · Racha: ${streak()}</div></div></div>`}
 const DF=['hang','plancha','bug','puente','sosten','movil'],DT=[[20,'Colgado'],[30,'Plancha'],null,null,[15,'Sostén'],[180,'Movilidad']],DK='asc_daily',DL=['Colgarte de la barra · 3 × 20 s','Plancha · 3 × 30 s','Dead bug · 2 × 8 por lado','Puente de glúteos · 2 × 15','Sostenerte en barras · 3 × 15 s','Movilidad de cadera y tobillos · 3 min'];
 const dd=()=>{const d=ls.get(DK);return d&&d.day===day(Date.now())?d:{day:day(Date.now()),c:[]}};
 function daily(){const L=S.log.filter(l=>l.q==='D'),days=new Set(L.map(l=>day(l.id))),now=day(Date.now()),c=dd().c;let n=0,prev=now;for(const d of [...days].sort((a,b)=>b-a)){if(prev-d>2)break;n++;prev=d}
@@ -132,7 +168,7 @@ if(t.kg!=null)h+=`<div class="set"><span>Peso por mancuerna (kg)</span><input ty
 for(let i=0;i<e[1];i++){const v=(ses.done[id]||[])[i];h+=`<div class="set"><span>Serie ${i+1}</span><input type="number" inputmode="numeric" min="0" id="r_${id}_${i}" value="${v??t.r}" aria-label="Logrado serie ${i+1}">${id==='plancha'?`<button data-a="plank" data-k="${id}" data-i="${i}" aria-label="Temporizador de plancha">⏱</button>`:''}<button class="${v!=null?'ok':''}" data-a="set" data-k="${id}" data-i="${i}">${v!=null?'✓ Hecha':'Marcar'}</button></div>`}
 h+='</div>'}
 return h+`<div class="card"><h3>Remate de resistencia</h3><div class="mu">${q.fin}</div>${tbtn(360,'Remate',60)}<div class="set"><span>${ses.fin?'Completado':'Pendiente'}</span><button class="${ses.fin?'ok':''}" data-a="fin">${ses.fin?'✓ Hecho':'Marcar'}</button></div><h3 style="margin-top:12px">Vuelta a la calma</h3><div class="mu">5 min: estira pecho, espalda, cadera y piernas.</div>${tbtn(300,'Estiramiento')}</div><button class="p" data-a="finish">Completar misión</button><button data-a="cancel" style="width:100%;margin-top:8px">${ses.ask?'Toca otra vez para descartar':'Abandonar'}</button>`}
-function progress(){let h=header()+`<div class="card"><h2>Atributos</h2>`;
+function progress(){let h=header()+calendar()+medalView()+`<div class="card"><h2>Atributos</h2>`;
 for(const [k,n] of [['fue','Fuerza'],['res','Resistencia'],['core','Core']])h+=`<div class="row"><span>${n}</span><b>${stat(k)}</b></div><div class="bar"><i style="width:${Math.min(100,stat(k))}%"></i></div>`;
 h+=`</div><div class="card"><h2>Historial</h2>`;
 const L=[...S.log].sort((a,b)=>b.id-a.id).slice(0,30);
@@ -151,8 +187,9 @@ if(raid){h+=`<h3 style="margin-top:12px">Nivel ${raid.n}</h3>`;for(const[k,t]of[
 return h+(raid.f>=raid.n&&raid.s>=raid.n?'<button class="p" data-a="rwin">Jefe derrotado</button>':'')+`<button data-a="rquit" style="width:100%;margin-top:8px">${quit?'Toca otra vez para descartar':'Abandonar'}</button></div>`}
 for(const n of LV){const ok=n<=done,open=n<=done+25;h+=`<div class="set"><span>${n} + ${n}${ok?' ✓':''}</span><button data-a="rstart" data-i="${n}" ${!open||(last&&wait>0)?'disabled style="opacity:.4"':''}>${!open?'Bloqueado':last&&wait>0?`En ${wait} días`:ok?'Repetir':'Desafiar'}</button></div>`}
 return h+'</div>'}
-let seen=xp();
-function celebrate(){const x=xp();if(x>seen){const lv=v=>1+Math.floor(v/500),up=lv(x)>lv(seen),w=$('win');w.innerHTML=`<div><b style="display:block">${up?'¡Subiste de nivel!':'¡Misión completada!'}</b><h2>+${x-seen} XP${up?' · Nivel '+lv(x):''}</h2><div class="mu">Toca para continuar</div></div>`;w.hidden=false;beep(660,.15);setTimeout(()=>beep(990,.15),160);setTimeout(()=>beep(1320,.4),320)}seen=x}
+let seen=xp(),seenM=new Set(medals().filter(m=>m.ok).map(m=>m.id));
+function celebrate(){const x=xp(),nuevas=medals().filter(m=>m.ok&&!seenM.has(m.id));nuevas.forEach(m=>seenM.add(m.id));
+if(x>seen||nuevas.length){const lv=v=>1+Math.floor(v/500),up=lv(x)>lv(seen),w=$('win');w.innerHTML=`<div><b style="display:block">${up?'¡Subiste de nivel!':x>seen?'¡Misión completada!':'¡Medalla!'}</b>${x>seen?`<h2>+${x-seen} XP${up?' · Nivel '+lv(x):''}</h2>`:''}${nuevas.map(m=>`<h2>${m.ic} ${m.n}</h2>`).join('')}<div class="mu">Toca para continuar</div></div>`;w.hidden=false;beep(660,.15);setTimeout(()=>beep(990,.15),160);setTimeout(()=>beep(1320,.4),320)}seen=x}
 function draw(){celebrate();$('title').textContent=tab==='hoy'?'Misiones':tab==='prog'?'Progreso':'Jefe';setTimeout(rtick);$('view').className='';$('view').innerHTML=ses&&tab==='hoy'?session():tab==='hoy'?home():tab==='prog'?progress():special()+boss().slice(header().length);
 $('nav').innerHTML=[['hoy','Misiones','⚔️'],['prog','Progreso','📈'],['jefe','Jefe','👹']].map(([k,n,ic])=>`<button class="${tab===k?'on':''}" data-a="tab" data-k="${k}"><span aria-hidden="true">${ic}</span>${n}</button>`).join('')}
 let writing=Promise.resolve();
@@ -181,6 +218,9 @@ try{ac=ac||new AudioContext();ac.resume()}catch(e){}
 if(a==='timer'){rest(+k,b.dataset.l,5,+i);return}
 if(a==='plank'){rest(Math.max(1,+$(`r_${k}_${i}`).value||30),'Plancha',5);return}
 if(a==='exp'){const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='ascenso-copia.json';l.click();setTimeout(()=>URL.revokeObjectURL(u),1000);return}
+if(a==='week')wk=Math.min(0,wk+ +k);
+if(a==='mark'){S.c=S.c||{};const n={run:'rest',rest:undefined}[S.c[k]];S.c[k]=S.c[k]?n:'run';if(!S.c[k])delete S.c[k];save()}
+if(a==='title'){S.title=k;save()}
 if(a==='skip'){clearInterval(tm);$('rest').hidden=true;return}
 if(a==='tab'){tab=k;scrollTo(0,0)}
 if(a==='start'){if(!ses||ses.q!==k){ses={q:k,done:{},fin:false,t:{}};Q[k].ex.forEach(id=>ses.t[id]={...tg(id)})}scrollTo(0,0)}
@@ -206,7 +246,7 @@ document.addEventListener('change',ev=>{const id=ev.target.dataset.kg;if(id&&ses
 document.addEventListener('input',ev=>{const m=ev.target.id.match(/^r_(\w+)_(\d)$/);if(m&&ses&&ses.done[m[1]]&&ses.done[m[1]][m[2]]!=null){ses.done[m[1]][m[2]]=Math.max(0,+ev.target.value||0);ls.set(SK,ses)}});
 document.addEventListener('change',async ev=>{if(ev.target.id!=='imp'||!ev.target.files[0])return;try{const d=JSON.parse(await ev.target.files[0].text());if(!Array.isArray(d.log))throw 0;
 const good=d.log.filter(l=>l&&['A','B','C','T','R','D','L'].includes(l.q)&&+l.id&&Number.isFinite(l.xp)),m=new Map([...S.log,...good].map(l=>[l.id,l]));S.log=[...m.values()];
-for(const k in d.t||{})if(E[k]&&Number.isFinite(d.t[k].r))S.t[k]={r:d.t[k].r,kg:Number.isFinite(d.t[k].kg)?d.t[k].kg:null};seen=xp();save();sync='Copia restaurada.'}catch(e){sync='Ese archivo no es una copia válida.'}draw()});
+for(const k in d.t||{})if(E[k]&&Number.isFinite(d.t[k].r))S.t[k]={r:d.t[k].r,kg:Number.isFinite(d.t[k].kg)?d.t[k].kg:null};for(const k in d.c||{})if(+k&&['run','rest'].includes(d.c[k]))(S.c=S.c||{})[k]=d.c[k];if(typeof d.title==='string')S.title=d.title;seen=xp();seenM=new Set(medals().filter(m=>m.ok).map(m=>m.id));save();sync='Copia restaurada.'}catch(e){sync='Ese archivo no es una copia válida.'}draw()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 navigator.storage&&navigator.storage.persist&&navigator.storage.persist();
 draw();

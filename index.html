@@ -54,6 +54,37 @@ elev:['Elevación de rodillas colgado',3,8,6,15,75,null,'Sube sin impulso.'],
 goblet:['Sentadilla goblet',3,12,10,18,90,14,'Una mancuerna pegada al pecho.'],
 rumano:['Peso muerto rumano',3,10,8,14,90,12,'Cadera atrás, espalda neutra.'],
 thruster:['Sentadilla con press',3,8,8,14,90,7,'Usa el impulso de las piernas.']};
+// Puntos: cabeza, hombro, codo, mano, cadera, rodilla, pie, [rodilla2, pie2] | [codo2, mano2]
+const F={
+flex:{a:'36,82 52,90 52,110 52,130 92,103 120,115 150,128',b:'34,108 50,114 72,106 52,130 92,119 121,122 150,128',t:'Baja el pecho con el cuerpo en línea recta y empuja.'},
+fondos:{p:'dip',a:'100,28 100,43 101,64 102,84 98,86 108,110 86,122',b:'106,52 103,66 80,70 102,84 95,108 108,130 84,134',t:'Baja hasta 90° en los codos y sube.'},
+militar:{db:1,a:'100,24 100,40 112,58 112,38 100,82 101,106 102,130',b:'100,24 100,40 103,18 104,0 100,82 101,106 102,130',t:'Empuja arriba sin arquear la espalda.'},
+zancada:{db:1,a:'100,26 100,42 101,64 102,86 100,80 102,105 103,130 98,105 97,130',b:'100,46 100,62 101,84 102,106 100,100 128,101 128,130 90,126 62,128',t:'Paso largo hacia atrás, baja y vuelve.'},
+plancha:{a:'38,92 54,100 54,128 76,128 94,108 121,117 148,127',b:'38,90 54,98 54,128 76,128 94,106 121,116 148,127',t:'Mantén la línea de hombros a talones.'},
+dom:{p:'bar',a:'91,54 100,62 101,38 102,14 100,100 108,118 96,132',b:'90,10 100,26 120,32 102,14 100,66 112,84 98,100',t:'Desde brazos estirados, sube la barbilla sobre la barra.'},
+neg:{p:'bar',dur:6,a:'90,10 100,26 120,32 102,14 100,66 112,84 98,100',b:'91,54 100,62 101,38 102,14 100,100 108,118 96,132',k:'0;0.85;1',t:'Sube con un salto y baja muy lento, en 5 segundos.'},
+remo:{db:1,p:'bench',a:'52,52 68,60 68,82 68,104 108,70 96,100 98,130',b:'52,52 68,60 96,52 88,76 108,70 96,100 98,130',t:'Apoya la mano libre y lleva el codo hacia la cadera.'},
+curl:{db:1,a:'100,24 100,40 100,62 102,84 100,82 101,106 102,130',b:'100,24 100,40 100,62 119,47 100,82 101,106 102,130',t:'Sube solo el antebrazo, codos pegados.'},
+elev:{p:'bar',a:'91,54 100,62 101,38 102,14 100,100 101,116 102,132',b:'91,54 100,62 101,38 102,14 98,100 128,90 126,114',t:'Sube las rodillas sin balancearte.'},
+goblet:{db:1,a:'100,24 100,40 104,62 116,48 100,82 101,106 102,130',b:'106,52 98,66 102,88 114,74 76,104 112,106 102,130',t:'Cadera atrás y abajo, pecho arriba.'},
+rumano:{db:1,a:'100,24 100,40 102,62 104,84 100,82 101,106 102,130',b:'146,62 132,68 132,90 132,112 92,84 102,107 102,130',t:'Lleva la cadera atrás con la espalda recta.'},
+thruster:{db:1,a:'106,52 98,66 112,82 114,62 76,104 112,106 102,130',b:'100,24 100,40 103,18 104,0 100,82 101,106 102,130',t:'Sube de la sentadilla y empuja las pesas arriba.'},
+hang:{p:'bar',a:'91,54 100,62 101,38 102,14 100,100 101,116 102,132',b:'91,52 100,60 101,37 102,14 100,98 101,114 102,130',t:'Cuelga con brazos estirados y hombros activos.'},
+sosten:{p:'dip',a:'100,28 100,43 101,64 102,84 98,86 108,110 86,122',b:'100,27 100,42 101,63 102,84 98,85 108,109 86,121',t:'Brazos estirados, hombros lejos de las orejas.'},
+bug:{dur:4,a:'38,118 54,120 54,98 54,76 96,120 96,90 124,90 96,90 124,90',b:'38,118 54,120 34,104 16,94 96,120 126,112 156,116 96,90 124,90',t:'Espalda pegada al suelo; estira brazo y pierna contrarios.'},
+puente:{a:'38,118 54,122 76,126 96,128 96,122 124,96 130,130',b:'38,118 54,122 76,126 96,128 94,100 124,94 130,130',t:'Sube la cadera apretando glúteos.'},
+movil:{dur:4,a:'100,30 100,46 114,62 122,78 100,86 130,104 128,130 80,128 54,128',b:'116,34 114,50 126,66 130,84 114,92 140,104 128,130 90,128 62,128',t:'Rodilla apoyada: lleva la cadera y la rodilla delantera al frente.'}};
+function fig(id){const f=F[id],P=s=>s.split(' ').map(p=>p.split(',').map(Number)),A=P(f.a),B=P(f.b),dur=(f.dur||2.6)+'s';
+const path=q=>{let d=`M${q[1]}L${q[2]}L${q[3]}M${q[1]}L${q[4]}L${q[5]}L${q[6]}`;if(q[7])d+=`M${q[4]}L${q[7]}L${q[8]}`;return d};
+const an=(n,x,y)=>`<animate attributeName="${n}" values="${x};${y};${x}" ${f.k?`keyTimes="${f.k}"`:''} dur="${dur}" repeatCount="indefinite"/>`;
+const L=d=>`<path d="${d}" stroke="#4a5b8f" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+let p=L('M10 136H190');
+if(f.p==='bar')p=L('M62 14H142M62 14V136M142 14V136');if(f.p==='dip')p+=L('M80 85H126M84 85V136M122 85V136');if(f.p==='bench')p+=L('M36 106H86M42 106V136M80 106V136');
+let h=`<svg viewBox="0 -10 200 152" role="img" aria-label="${f.t}" style="width:100%;max-height:220px">${p}<path d="${path(A)}" stroke="#e8eeff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round">${an('d',path(A),path(B))}</path><circle cx="${A[0][0]}" cy="${A[0][1]}" r="10" fill="#4cc9ff">${an('cx',A[0][0],B[0][0])}${an('cy',A[0][1],B[0][1])}</circle>`;
+if(f.db)h+=`<circle cx="${A[3][0]}" cy="${A[3][1]}" r="7" fill="#8b6cff">${an('cx',A[3][0],B[3][0])}${an('cy',A[3][1],B[3][1])}</circle>`;
+return h+`</svg><div class="mu">${f.t}</div>`}
+const seenFig=new Set();
+const how=(id,key=id)=>`<details data-fig="${key}" ${seenFig.has(key)?'open':''}><summary style="padding:10px 0;color:var(--ac)">Ver cómo se hace</summary>${fig(id)}</details>`;
 const KEY='asc_v1',SK='asc_ses';
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const blank=()=>({log:[],t:{},u:0});
@@ -66,13 +97,13 @@ function streak(){let n=0,prev=day(Date.now());for(const l of [...S.log].sort((a
 const stat=k=>5+Math.floor(S.log.reduce((a,l)=>a+((l.s||{})[k]||0),0)/(k==='res'?3:40));
 function header(){const x=xp(),lv=1+Math.floor(x/500),R=[[35,'S'],[25,'A'],[17,'B'],[10,'C'],[5,'D'],[1,'E']].find(r=>lv>=r[0])[1];
 return `<div class="card row"><div class="rank">${R}</div><div style="flex:1"><h2>Nivel ${lv}</h2><div class="bar"><i style="width:${x%500/5}%"></i></div><div class="mu">${x%500}/500 XP · Racha: ${streak()}</div></div></div>`}
-const DT=[[20,'Colgado'],[30,'Plancha'],null,null,[15,'Sostén'],[180,'Movilidad']],DK='asc_daily',DL=['Colgarte de la barra · 3 × 20 s','Plancha · 3 × 30 s','Dead bug · 2 × 8 por lado','Puente de glúteos · 2 × 15','Sostenerte en barras · 3 × 15 s','Movilidad de cadera y tobillos · 3 min'];
+const DF=['hang','plancha','bug','puente','sosten','movil'],DT=[[20,'Colgado'],[30,'Plancha'],null,null,[15,'Sostén'],[180,'Movilidad']],DK='asc_daily',DL=['Colgarte de la barra · 3 × 20 s','Plancha · 3 × 30 s','Dead bug · 2 × 8 por lado','Puente de glúteos · 2 × 15','Sostenerte en barras · 3 × 15 s','Movilidad de cadera y tobillos · 3 min'];
 const dd=()=>{const d=ls.get(DK);return d&&d.day===day(Date.now())?d:{day:day(Date.now()),c:[]}};
 function daily(){const L=S.log.filter(l=>l.q==='D'),days=new Set(L.map(l=>day(l.id))),now=day(Date.now()),c=dd().c;let n=0,prev=now;for(const d of [...days].sort((a,b)=>b-a)){if(prev-d>2)break;n++;prev=d}
 let h=`<div class="card"><h2>Misión diaria (10 min)</h2><div class="mu">Racha diaria: ${n} · puedes descansar un día sin perderla. Sáltala si algo duele.</div>`;
 if(days.has(now))return h+'<div style="margin-top:8px;color:var(--ok)"><b>✓ Completada hoy</b></div></div>';
 DL.forEach((t,i)=>h+=`<div class="set"><span style="flex:1">${t}</span>${DT[i]?tbtn(...DT[i]):''}<button class="${c[i]?'ok':''}" data-a="daily" data-i="${i}" aria-label="Marcar ${t}">${c[i]?'✓':'Marcar'}</button></div>`);
-return h+'</div>'}
+return h+`<details data-fig="dguide" ${seenFig.has('dguide')?'open':''}><summary style="padding:10px 0;color:var(--ac)">Ver cómo se hacen</summary>${DF.map((f,i)=>`<h3 style="margin-top:10px">${DL[i].split(' ·')[0]}</h3>${fig(f)}`).join('')}</details></div>`}
 const RAIN={1:['Cardio suave',4,['Jumping jacks (o pasos abriendo piernas)','Sentadillas','Escaladores lentos','Zancadas alternas','Sombra de boxeo']],
 2:['Bajo impacto',5,['Pasos laterales','Rodillas arriba caminando','Subir a un escalón firme','Sombra de boxeo']]};
 let rn=null,rt=null,open=false;
@@ -96,7 +127,7 @@ h+=daily()+rainView();
 for(const k in Q){h+=`<div class="card"><h3>${Q[k].n}${k===today?' ⚡':''}</h3><div class="mu">${Q[k].ex.map(i=>E[i][0]).join(' · ')}</div><button class="${k===today?'p':''}" data-a="start" data-k="${k}" style="margin-top:8px">${ses&&ses.q===k?'Continuar':'Aceptar misión'}</button></div>`}
 return h}
 function session(){const q=Q[ses.q];let h=`<div class="card"><h2>${q.n}</h2><h3>Calentamiento (8 min)</h3><ul class="mu"><li>3 min de marcha o saltos suaves</li><li>Círculos de hombros y cadera</li><li>2 rondas: 10 sentadillas, 5 flexiones inclinadas, 15 s colgado</li></ul>${tbtn(480,'Calentamiento')}</div>`;
-for(const id of q.ex){const e=E[id],t=ses.t[id]||(ses.t[id]={...tg(id)});h+=`<div class="card"><h3>${e[0]}</h3><div class="mu">${e[1]} series × ${t.r} · descanso ${e[5]} s<br>${e[7]}</div>`;
+for(const id of q.ex){const e=E[id],t=ses.t[id]||(ses.t[id]={...tg(id)});h+=`<div class="card"><h3>${e[0]}</h3><div class="mu">${e[1]} series × ${t.r} · descanso ${e[5]} s<br>${e[7]}</div>`+how(id);
 if(t.kg!=null)h+=`<div class="set"><span>Peso por mancuerna (kg)</span><input type="number" inputmode="decimal" min="1" max="21" step="0.5" value="${t.kg}" data-kg="${id}"></div>`;
 for(let i=0;i<e[1];i++){const v=(ses.done[id]||[])[i];h+=`<div class="set"><span>Serie ${i+1}</span><input type="number" inputmode="numeric" min="0" id="r_${id}_${i}" value="${v??t.r}" aria-label="Logrado serie ${i+1}">${id==='plancha'?`<button data-a="plank" data-k="${id}" data-i="${i}" aria-label="Temporizador de plancha">⏱</button>`:''}<button class="${v!=null?'ok':''}" data-a="set" data-k="${id}" data-i="${i}">${v!=null?'✓ Hecha':'Marcar'}</button></div>`}
 h+='</div>'}
@@ -142,6 +173,7 @@ if(!sets&&!ses.fin){ses=null;ls.set(SK,null);return}
 s.res=(ses.fin?3:0)+Math.floor(sets/6);
 const total=q.ex.reduce((a,i)=>a+E[i][1],0),full=sets===total&&ses.fin;
 S.log.push({id:Date.now(),q:ses.q,xp:sets*10+(ses.fin?50:0)+(full?100:0),s});ses=null;ls.set(SK,null);save();tab='prog'}
+document.addEventListener('toggle',ev=>{const k=ev.target.dataset&&ev.target.dataset.fig;if(k)ev.target.open?seenFig.add(k):seenFig.delete(k)},true);
 $('win').onclick=()=>$('win').hidden=true;
 document.addEventListener('click',ev=>{if(ev.target.closest('#full')){const fail=()=>$('full').textContent='No disponible';try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(fail)}catch(e){fail()}return}
 const b=ev.target.closest('button');if(!b)return;const{a,k,i}=b.dataset;

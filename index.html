@@ -31,6 +31,15 @@ header{display:flex;align-items:flex-end;justify-content:space-between;padding:2
 nav button{display:flex;flex-direction:column;align-items:center;gap:0;font-size:13px;background:none;border-color:transparent;padding:6px}nav button span{font-size:22px}nav button.on{background:#18254a}
 #win{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#050814e6;z-index:9;animation:in .3s}#win b{font-size:44px;color:var(--ac);text-shadow:0 0 22px var(--ac);animation:pop .6s ease-out}
 @keyframes in{from{opacity:0;transform:translateY(8px)}}@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}}
+body{background:linear-gradient(180deg,var(--sky1),var(--sky2) 45%,var(--bg) 85%) fixed;--sky1:#14224a;--sky2:#0b1226}
+body.dawn{--sky1:#5b3a6e;--sky2:#2a1f45}body.day{--sky1:#2d5f9e;--sky2:#183256}body.dusk{--sky1:#6e3a4f;--sky2:#2c1c3a}
+main{padding-left:16px;padding-right:16px}.card{margin:16px 0;padding:16px;border-radius:24px;background:#0f173099;border:1px solid #ffffff1f;box-shadow:inset 0 1px 0 #ffffff1a,0 8px 32px #0006;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+nav{background:#080d1ccc;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}h2{font-size:20px}h3{font-size:16px}.mu{color:#a9b8de}
+.hero{position:relative;margin:0 -16px;height:400px;overflow:hidden}.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.big{position:relative;padding:16px 24px 0}.big div{font-size:16px;color:#dbe4ff}.big b{font-size:88px;line-height:1;letter-spacing:-3px}.big span{font-size:24px;color:#c3cfee;margin-left:8px}
+.pill{display:inline-block;margin-bottom:8px;padding:8px 16px;border-radius:99px;background:#ffffff1f;border:1px solid #ffffff33;font-size:14px;font-weight:600}
+.sheet{position:relative;margin-top:-64px!important}.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:16px;border-top:1px solid #ffffff1f;padding-top:16px}.stats b{display:block;font-size:24px}.stats small{color:#a9b8de;font-size:12px}
+.stats div+div{border-left:1px solid #ffffff1f;padding-left:16px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style></head><body>
 <main><header><h1 id="title">Misiones</h1><button id="full" aria-label="Pantalla completa">⛶</button></header><div id="view" class="card">Cargando el sistema…</div></main>
 <div id="rest" class="row" hidden></div>
@@ -131,6 +140,19 @@ function medalView(){const M=medals();let h=`<div class="card"><h2>Medallas ${M.
 for(const m of M)h+=`<button data-a="title" data-k="${m.id}" class="${m.ok?'':'lock'} ${S.title===m.id?'on':''}" ${m.ok?'':'disabled'}><span>${m.ok?m.ic:'🔒'}</span><b>${m.n}</b><small>${m.d}${m.ok?' · Título: '+m.title:' ('+Math.min(m.v,m.goal)+'/'+m.goal+')'}</small></button>`;
 return h+'</div></div>'}
 const titleName=()=>{const m=medals().find(m=>m.id===S.title&&m.ok);return m?m.title:'Sin título'};
+function scene(){const n=S.log.filter(l=>'ABCRLD'.includes(l.q)).length,floors=20,lit=n&&(n%floors||floors),tower=Math.floor(Math.max(0,n-1)/floors)+1;
+let h='<svg viewBox="0 56 360 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><radialGradient id="gl"><stop offset="0" stop-color="#4cc9ff" stop-opacity=".45"/><stop offset="1" stop-color="#4cc9ff" stop-opacity="0"/></radialGradient></defs>';
+h+=`<ellipse cx="260" cy="${350-lit*11}" rx="130" ry="100" fill="url(#gl)"/>`;
+[[0,250,52],[46,290,44],[88,230,40],[130,305,56],[312,265,48],[186,320,34]].forEach(([x,y,w],i)=>{h+=`<rect x="${x}" y="${y}" width="${w}" height="${460-y}" fill="#0b1228" opacity=".92"/>`;for(let r=y+10;r<360;r+=16)for(let c=x+7;c<x+w-6;c+=12)if((c*7+r*13+i*5)%11<3)h+=`<rect x="${c}" y="${r}" width="5" height="7" fill="#ffd58a" opacity=".55"/>`});
+h+='<rect x="226" y="132" width="76" height="328" fill="#111b3a"/><rect x="258" y="104" width="12" height="28" fill="#111b3a"/><path d="M264 70V104" stroke="#8b6cff" stroke-width="3"/>';
+for(let f=0;f<floors;f++){const y=348-f*11,on=f<lit;h+=`<rect x="232" y="${y}" width="64" height="7" rx="1" fill="${on?(f===lit-1?'#fff':'#4cc9ff'):'#25335f'}"/>`}
+const y=351-Math.max(0,lit-1)*11;h+=`<circle cx="232" cy="${y}" r="6" fill="#fff" stroke="#4cc9ff" stroke-width="3"/><rect x="${tower>1?120:146}" y="${y-13}" width="${tower>1?100:74}" height="26" rx="13" fill="#0f1730ee" stroke="#ffffff44"/><text x="${tower>1?170:183}" y="${y+4}" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">${tower>1?`Torre ${tower} · `:''}Piso ${lit}</text>`;
+return h+'</svg>'}
+function hero(today){const x=xp(),lv=1+Math.floor(x/500),R=[[35,'S'],[25,'A'],[17,'B'],[10,'C'],[5,'D'],[1,'E']].find(r=>lv>=r[0])[1],wkF=S.log.filter(l=>'ABC'.includes(l.q)&&monday(day(l.id))===monday(day(Date.now()))).length;
+return `<div class="hero">${scene()}<div class="big"><span class="pill" style="margin-left:0;font-size:14px;color:#fff">${today?'⚔️ Hoy toca misión':'🏃 Hoy: running o descanso'}</span><div>Para el nivel ${lv+1} te faltan</div><b>${500-x%500}</b><span>XP</span></div></div>
+<div class="card sheet"><div class="row"><h2>Rango ${R} · Nivel ${lv}</h2><span class="mu">🎖️ ${titleName()}</span></div><div class="bar"><i style="width:${x%500/5}%"></i></div>
+<div class="stats"><div><b>${wkF}/3</b><small>Fuerza semana</small></div><div><b>${streak()}</b><small>Racha</small></div><div><b>${medals().filter(m=>m.ok).length}</b><small>Medallas</small></div></div></div>`}
+function ambient(){const h=new Date().getHours();document.body.className=h>=5&&h<8?'dawn':h>=8&&h<17?'day':h>=17&&h<19?'dusk':''}
 function header(){const x=xp(),lv=1+Math.floor(x/500),R=[[35,'S'],[25,'A'],[17,'B'],[10,'C'],[5,'D'],[1,'E']].find(r=>lv>=r[0])[1];
 return `<div class="card row"><div class="rank">${R}</div><div style="flex:1"><h2>Nivel ${lv}</h2><div class="mu">🎖️ ${titleName()}</div><div class="bar"><i style="width:${x%500/5}%"></i></div><div class="mu">${x%500}/500 XP · Racha: ${streak()}</div></div></div>`}
 const DF=['hang','plancha','bug','puente','sosten','movil'],DT=[[20,'Colgado'],[30,'Plancha'],null,null,[15,'Sostén'],[180,'Movilidad']],DK='asc_daily',DL=['Colgarte de la barra · 3 × 20 s','Plancha · 3 × 30 s','Dead bug · 2 × 8 por lado','Puente de glúteos · 2 × 15','Sostenerte en barras · 3 × 15 s','Movilidad de cadera y tobillos · 3 min'];
@@ -158,9 +180,12 @@ if(rn.key&&rn.key!==key)navigator.vibrate&&navigator.vibrate(250);if(left<=3&&rn
 rn.key=key;rn.left=left;
 if($('rph')){$('rph').textContent=name;$('rsec').textContent=left>=60?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):left;$('rnext').textContent=next}}
 function home(){const w=new Date().getDay(),today=Object.keys(Q).find(k=>Q[k].d===w);
-let h=header()+`<div class="card"><h2>${today?'Misión de hoy disponible':'Hoy toca correr o descansar'}</h2><div class="mu">Unos 45 min. Para si sientes dolor punzante, mareo o dolor en el pecho.</div></div>`;
+let h=hero(today);
+const card=k=>`<div class="card"><h3>${Q[k].n}${k===today?' ⚡':''}</h3><div class="mu">${Q[k].ex.map(i=>E[i][0]).join(' · ')}</div><button class="${k===today?'p':''}" data-a="start" data-k="${k}" style="margin-top:8px">${ses&&ses.q===k?'Continuar':'Aceptar misión'}</button></div>`;
+if(today)h+=card(today);
 h+=daily()+rainView();
-for(const k in Q){h+=`<div class="card"><h3>${Q[k].n}${k===today?' ⚡':''}</h3><div class="mu">${Q[k].ex.map(i=>E[i][0]).join(' · ')}</div><button class="${k===today?'p':''}" data-a="start" data-k="${k}" style="margin-top:8px">${ses&&ses.q===k?'Continuar':'Aceptar misión'}</button></div>`}
+for(const k in Q)if(k!==today)h+=card(k);
+h+='<div class="mu">Para si sientes dolor punzante, mareo o dolor en el pecho.</div>';
 return h}
 function session(){const q=Q[ses.q];let h=`<div class="card"><h2>${q.n}</h2><h3>Calentamiento (8 min)</h3><ul class="mu"><li>3 min de marcha o saltos suaves</li><li>Círculos de hombros y cadera</li><li>2 rondas: 10 sentadillas, 5 flexiones inclinadas, 15 s colgado</li></ul>${tbtn(480,'Calentamiento')}</div>`;
 for(const id of q.ex){const e=E[id],t=ses.t[id]||(ses.t[id]={...tg(id)});h+=`<div class="card"><h3>${e[0]}</h3><div class="mu">${e[1]} series × ${t.r} · descanso ${e[5]} s<br>${e[7]}</div>`+how(id);
@@ -190,7 +215,7 @@ return h+'</div>'}
 let seen=xp(),seenM=new Set(medals().filter(m=>m.ok).map(m=>m.id));
 function celebrate(){const x=xp(),nuevas=medals().filter(m=>m.ok&&!seenM.has(m.id));nuevas.forEach(m=>seenM.add(m.id));
 if(x>seen||nuevas.length){const lv=v=>1+Math.floor(v/500),up=lv(x)>lv(seen),w=$('win');w.innerHTML=`<div><b style="display:block">${up?'¡Subiste de nivel!':x>seen?'¡Misión completada!':'¡Medalla!'}</b>${x>seen?`<h2>+${x-seen} XP${up?' · Nivel '+lv(x):''}</h2>`:''}${nuevas.map(m=>`<h2>${m.ic} ${m.n}</h2>`).join('')}<div class="mu">Toca para continuar</div></div>`;w.hidden=false;beep(660,.15);setTimeout(()=>beep(990,.15),160);setTimeout(()=>beep(1320,.4),320)}seen=x}
-function draw(){celebrate();$('title').textContent=tab==='hoy'?'Misiones':tab==='prog'?'Progreso':'Jefe';setTimeout(rtick);$('view').className='';$('view').innerHTML=ses&&tab==='hoy'?session():tab==='hoy'?home():tab==='prog'?progress():special()+boss().slice(header().length);
+function draw(){ambient();celebrate();$('title').textContent=tab==='hoy'?'Misiones':tab==='prog'?'Progreso':'Jefe';setTimeout(rtick);$('view').className='';$('view').innerHTML=ses&&tab==='hoy'?session():tab==='hoy'?home():tab==='prog'?progress():special()+boss().slice(header().length);
 $('nav').innerHTML=[['hoy','Misiones','⚔️'],['prog','Progreso','📈'],['jefe','Jefe','👹']].map(([k,n,ic])=>`<button class="${tab===k?'on':''}" data-a="tab" data-k="${k}"><span aria-hidden="true">${ic}</span>${n}</button>`).join('')}
 let writing=Promise.resolve();
 function save(){S.u=Date.now();ls.set(KEY,S);if(ref){const copy=JSON.parse(JSON.stringify(S));writing=writing.then(()=>ref.set(copy)).then(()=>sync='Progreso guardado en tu cuenta.').catch(()=>sync='No se pudo guardar en la nube; queda en este teléfono.')}}

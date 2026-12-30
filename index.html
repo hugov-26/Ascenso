@@ -230,8 +230,18 @@ return h+(raid.f>=raid.n&&raid.s>=raid.n?'<button class="p" data-a="rwin">Jefe d
 for(const n of LV){const ok=n<=done,open=n<=done+25;h+=`<div class="set"><span>${n} + ${n}${ok?' ✓':''}</span><button data-a="rstart" data-i="${n}" ${!open||(last&&wait>0)?'disabled style="opacity:.4"':''}>${!open?'Bloqueado':last&&wait>0?`En ${wait} días`:ok?'Repetir':'Desafiar'}</button></div>`}
 return h+'</div>'}
 let seen=xp(),seenM=new Set(medals().filter(m=>m.ok).map(m=>m.id));
+const FIST=(()=>{let r='';for(let i=0;i<16;i++){const a=i/16*6.283;r+=`<path d="M${236+Math.cos(a)*62} ${82+Math.sin(a)*62}L${236+Math.cos(a)*(88+i%3*14)} ${82+Math.sin(a)*(88+i%3*14)}"/>`}
+return `<svg viewBox="0 -30 340 290" aria-hidden="true" style="width:min(86vw,360px);display:block;margin:0 auto 8px;overflow:visible"><g stroke="#4cc9ff" stroke-width="3" stroke-linecap="round" opacity=".7">${r}</g>
+<g stroke="#05070f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M60 150Q92 134 122 156Q138 170 152 170Q188 154 224 116L258 140Q220 214 150 232Q108 240 56 208Z" fill="#c68a62"/>
+<path d="M0 112Q48 104 92 146L66 214Q34 214 0 250Z" fill="#e5392d"/>
+<path d="M214 112Q196 82 204 50Q208 30 226 36Q232 20 248 30Q262 20 272 36Q290 32 292 52Q306 60 298 78Q306 92 290 104Q290 130 260 144Z" fill="#d29870"/>
+<path d="M226 36Q218 56 228 70M248 30L250 62M272 36L272 66M228 70Q262 56 298 78M234 96Q262 82 290 104" fill="none"/>
+<path d="M214 114Q238 138 262 142" fill="none" stroke="#f4f4f4" stroke-width="10" stroke-dasharray="1 11"/>
+<path d="M205 126Q230 152 254 156" fill="none" stroke="#c4202c" stroke-width="9" stroke-dasharray="1 10"/>
+<path d="M92 172Q118 160 140 178M142 214Q190 200 222 160" fill="none" stroke="#8f5a3a" stroke-width="3"/></g></svg>`})();
 function celebrate(){const x=xp(),nuevas=medals().filter(m=>m.ok&&!seenM.has(m.id));nuevas.forEach(m=>seenM.add(m.id));
-if(x>seen||nuevas.length){const lv=v=>1+Math.floor(v/500),up=lv(x)>lv(seen),w=$('win');w.innerHTML=`<div><b style="display:block">${up?'¡Subiste de nivel!':x>seen?'¡Misión completada!':'¡Medalla!'}</b>${x>seen?`<h2>+${x-seen} XP${up?' · Nivel '+lv(x):''}</h2>`:''}${nuevas.map(m=>`<h2>${m.ic} ${m.n}</h2>`).join('')}<div class="mu">Toca para continuar</div></div>`;w.hidden=false;beep(660,.15);setTimeout(()=>beep(990,.15),160);setTimeout(()=>beep(1320,.4),320)}seen=x}
+if(x>seen||nuevas.length){const lv=v=>1+Math.floor(v/500),up=lv(x)>lv(seen),w=$('win');w.innerHTML=`<div>${FIST}<b style="display:block">${up?'¡Subiste de nivel!':x>seen?'¡Misión completada!':'¡Medalla!'}</b>${x>seen?`<h2>+${x-seen} XP${up?' · Nivel '+lv(x):''}</h2>`:''}${nuevas.map(m=>`<h2>${m.ic} ${m.n}</h2>`).join('')}<div class="mu">Toca para continuar</div></div>`;w.hidden=false;beep(660,.15);setTimeout(()=>beep(990,.15),160);setTimeout(()=>beep(1320,.4),320)}seen=x}
 function draw(){ambient();celebrate();$('title').textContent=tab==='hoy'?'Misiones':tab==='prog'?'Progreso':'Jefe';setTimeout(rtick);$('view').className='';$('view').innerHTML=ses&&tab==='hoy'?session():tab==='hoy'?home():tab==='prog'?progress():special()+boss().slice(header().length);
 $('nav').innerHTML=[['hoy','Misiones','M6.5 7v10M17.5 7v10M3 10v4M21 10v4M6.5 12h11'],['prog','Progreso','M4 20V11M10 20V5M16 20v-6M22 20H2'],['jefe','Jefe','M4 8l4 4 4-7 4 7 4-4-2 11H6z']].map(([k,n,ic])=>`<button class="${tab===k?'on':''}" data-a="tab" data-k="${k}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${ic}"/></svg>${n}</button>`).join('')}
 let writing=Promise.resolve();

@@ -40,6 +40,13 @@ nav{background:#080d1ccc;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur
 .pill{display:inline-block;margin-bottom:8px;padding:8px 16px;border-radius:99px;background:#ffffff1f;border:1px solid #ffffff33;font-size:14px;font-weight:600}
 .sheet{position:relative;margin-top:-64px!important}.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:16px;border-top:1px solid #ffffff1f;padding-top:16px}.stats b{display:block;font-size:24px}.stats small{color:#a9b8de;font-size:12px}
 .stats div+div{border-left:1px solid #ffffff1f;padding-left:16px}
+nav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav{gap:8px}nav button{gap:4px;padding:8px;font-size:13px}header{padding:24px 8px 8px}header h1{font-size:32px}
+.mu{font-size:13px;line-height:1.5}button{min-height:48px;padding:8px 16px}button.p{margin-top:16px;min-height:56px}.set{margin-top:16px}ul{line-height:1.6}
+input:not([type=file]){border-radius:16px;min-height:48px;background:#0a102499}.bar{height:8px;margin:8px 0}
+.hero{height:440px}.hero svg{-webkit-mask-image:linear-gradient(#000 70%,#0000);mask-image:linear-gradient(#000 70%,#0000)}
+.big{padding-top:8px;text-shadow:0 2px 16px #000c}.big b{font-weight:800}.big .pill{display:table;margin:0 0 16px;font-size:13px;color:#fff}
+.sheet{margin-top:-88px!important}.cal button,.med button{padding-left:0;padding-right:0}.med button{padding:16px 8px}.stats small{font-size:13px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style></head><body>
 <main><header><h1 id="title">Misiones</h1><button id="full" aria-label="Pantalla completa">⛶</button></header><div id="view" class="card">Cargando el sistema…</div></main>
 <div id="rest" class="row" hidden></div>
@@ -140,18 +147,29 @@ function medalView(){const M=medals();let h=`<div class="card"><h2>Medallas ${M.
 for(const m of M)h+=`<button data-a="title" data-k="${m.id}" class="${m.ok?'':'lock'} ${S.title===m.id?'on':''}" ${m.ok?'':'disabled'}><span>${m.ok?m.ic:'🔒'}</span><b>${m.n}</b><small>${m.d}${m.ok?' · Título: '+m.title:' ('+Math.min(m.v,m.goal)+'/'+m.goal+')'}</small></button>`;
 return h+'</div></div>'}
 const titleName=()=>{const m=medals().find(m=>m.id===S.title&&m.ok);return m?m.title:'Sin título'};
-function scene(){const n=S.log.filter(l=>'ABCRLD'.includes(l.q)).length,floors=20,lit=n&&(n%floors||floors),tower=Math.floor(Math.max(0,n-1)/floors)+1;
-let h='<svg viewBox="0 56 360 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><radialGradient id="gl"><stop offset="0" stop-color="#4cc9ff" stop-opacity=".45"/><stop offset="1" stop-color="#4cc9ff" stop-opacity="0"/></radialGradient></defs>';
-h+=`<ellipse cx="260" cy="${350-lit*11}" rx="130" ry="100" fill="url(#gl)"/>`;
-[[0,250,52],[46,290,44],[88,230,40],[130,305,56],[312,265,48],[186,320,34]].forEach(([x,y,w],i)=>{h+=`<rect x="${x}" y="${y}" width="${w}" height="${460-y}" fill="#0b1228" opacity=".92"/>`;for(let r=y+10;r<360;r+=16)for(let c=x+7;c<x+w-6;c+=12)if((c*7+r*13+i*5)%11<3)h+=`<rect x="${c}" y="${r}" width="5" height="7" fill="#ffd58a" opacity=".55"/>`});
-h+='<rect x="226" y="132" width="76" height="328" fill="#111b3a"/><rect x="258" y="104" width="12" height="28" fill="#111b3a"/><path d="M264 70V104" stroke="#8b6cff" stroke-width="3"/>';
-for(let f=0;f<floors;f++){const y=348-f*11,on=f<lit;h+=`<rect x="232" y="${y}" width="64" height="7" rx="1" fill="${on?(f===lit-1?'#fff':'#4cc9ff'):'#25335f'}"/>`}
-const y=351-Math.max(0,lit-1)*11;h+=`<circle cx="232" cy="${y}" r="6" fill="#fff" stroke="#4cc9ff" stroke-width="3"/><rect x="${tower>1?120:146}" y="${y-13}" width="${tower>1?100:74}" height="26" rx="13" fill="#0f1730ee" stroke="#ffffff44"/><text x="${tower>1?170:183}" y="${y+4}" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">${tower>1?`Torre ${tower} · `:''}Piso ${lit}</text>`;
+function scene(){
+let h=`<svg viewBox="0 0 360 440" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><defs>
+<radialGradient id="au"><stop offset="0" stop-color="#bff0ff"/><stop offset=".35" stop-color="#4cc9ff" stop-opacity=".75"/><stop offset=".7" stop-color="#8b6cff" stop-opacity=".3"/><stop offset="1" stop-color="#8b6cff" stop-opacity="0"/></radialGradient>
+<linearGradient id="bd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17234a"/><stop offset="1" stop-color="#060913"/></linearGradient></defs>
+<ellipse cx="232" cy="210" rx="170" ry="200" fill="url(#au)"/>`;
+// lineas de velocidad
+for(let i=0;i<26;i++){const a=i/26*6.283,r=118+(i*37)%50,R=r+60+(i*53)%70,c=Math.cos(a),s=Math.sin(a);h+=`<path d="M${232+c*r} ${200+s*r}L${232+c*R} ${200+s*R}" stroke="#cfeaff" stroke-width="${1+i%3*.6}" opacity=".22" stroke-linecap="round"/>`}
+const body=`<path d="M160 70L174 66L190 112L209 150L232 141L255 150L274 112L290 66L304 70L293 130L279 176Q272 190 262 196L254 238L248 290L258 300L268 372L262 440L242 440L238 376L232 328L226 376L222 440L202 440L196 372L206 300L216 290L210 238L202 196Q192 190 185 176L171 130Z"/>
+<path d="M208 122L197 104L211 108L206 82L221 99L229 70L238 97L255 78L251 103L268 99L255 120Q257 145 243 154L221 154Q207 145 208 122Z"/>
+<circle cx="167" cy="62" r="11"/><circle cx="297" cy="62" r="11"/>`;
+h+=`<g fill="url(#bd)" stroke="#7fdcff" stroke-width="2.5" stroke-linejoin="round">${body}</g>`;
+// espalda, camiseta y barra
+h+=`<g fill="none" stroke="#7fdcff" stroke-width="1.6" stroke-linecap="round" opacity=".7"><path d="M232 170V268M222 182Q205 190 207 214M242 182Q259 190 257 214M214 236Q224 246 228 262M250 236Q240 246 236 262M181 120L196 156M283 120L268 156M210 292Q232 300 254 292"/></g>
+<path d="M142 60H360" stroke="#dbe9ff" stroke-width="9" stroke-linecap="round"/><path d="M142 60H360" stroke="#4cc9ff" stroke-width="2"/>
+<g stroke="#dbe9ff" stroke-width="4" stroke-linecap="round"><path d="M161 55L174 66M303 55L290 66"/></g>`;
+for(let i=0;i<22;i++)h+=`<circle cx="${130+(i*83)%220}" cy="${90+(i*131)%300}" r="${1+i%3}" fill="${i%2?'#bff0ff':'#b9a2ff'}" opacity=".8"/>`;
 return h+'</svg>'}
 function hero(today){const x=xp(),lv=1+Math.floor(x/500),R=[[35,'S'],[25,'A'],[17,'B'],[10,'C'],[5,'D'],[1,'E']].find(r=>lv>=r[0])[1],wkF=S.log.filter(l=>'ABC'.includes(l.q)&&monday(day(l.id))===monday(day(Date.now()))).length;
-return `<div class="hero">${scene()}<div class="big"><span class="pill" style="margin-left:0;font-size:14px;color:#fff">${today?'⚔️ Hoy toca misión':'🏃 Hoy: running o descanso'}</span><div>Para el nivel ${lv+1} te faltan</div><b>${500-x%500}</b><span>XP</span></div></div>
-<div class="card sheet"><div class="row"><h2>Rango ${R} · Nivel ${lv}</h2><span class="mu">🎖️ ${titleName()}</span></div><div class="bar"><i style="width:${x%500/5}%"></i></div>
-<div class="stats"><div><b>${wkF}/3</b><small>Fuerza semana</small></div><div><b>${streak()}</b><small>Racha</small></div><div><b>${medals().filter(m=>m.ok).length}</b><small>Medallas</small></div></div></div>`}
+const q=today&&Q[today];
+return `<div class="hero">${scene()}<div class="big"><span class="pill">${q?'Hoy toca misión':'Hoy: running o descanso'}</span><div>Nivel ${lv+1} en</div><b>${500-x%500}</b><span>XP</span></div></div>
+<div class="card sheet"><div class="row"><h2>Rango ${R} · Nivel ${lv}</h2><span class="mu">${titleName()}</span></div><div class="bar"><i style="width:${x%500/5}%"></i></div>
+<div class="stats"><div><b>${wkF}/3</b><small>Fuerza semana</small></div><div><b>${streak()}</b><small>Racha</small></div><div><b>${medals().filter(m=>m.ok).length}</b><small>Medallas</small></div></div>
+${q?`<button class="p cta" data-a="start" data-k="${today}">${ses&&ses.q===today?'Continuar':'Empezar'}: ${q.n.split('· ')[1]}</button>`:''}</div>`}
 function ambient(){const h=new Date().getHours();document.body.className=h>=5&&h<8?'dawn':h>=8&&h<17?'day':h>=17&&h<19?'dusk':''}
 function header(){const x=xp(),lv=1+Math.floor(x/500),R=[[35,'S'],[25,'A'],[17,'B'],[10,'C'],[5,'D'],[1,'E']].find(r=>lv>=r[0])[1];
 return `<div class="card row"><div class="rank">${R}</div><div style="flex:1"><h2>Nivel ${lv}</h2><div class="mu">🎖️ ${titleName()}</div><div class="bar"><i style="width:${x%500/5}%"></i></div><div class="mu">${x%500}/500 XP · Racha: ${streak()}</div></div></div>`}
@@ -182,9 +200,8 @@ if($('rph')){$('rph').textContent=name;$('rsec').textContent=left>=60?Math.floor
 function home(){const w=new Date().getDay(),today=Object.keys(Q).find(k=>Q[k].d===w);
 let h=hero(today);
 const card=k=>`<div class="card"><h3>${Q[k].n}${k===today?' ⚡':''}</h3><div class="mu">${Q[k].ex.map(i=>E[i][0]).join(' · ')}</div><button class="${k===today?'p':''}" data-a="start" data-k="${k}" style="margin-top:8px">${ses&&ses.q===k?'Continuar':'Aceptar misión'}</button></div>`;
-if(today)h+=card(today);
 h+=daily()+rainView();
-for(const k in Q)if(k!==today)h+=card(k);
+for(const k in Q)h+=card(k);
 h+='<div class="mu">Para si sientes dolor punzante, mareo o dolor en el pecho.</div>';
 return h}
 function session(){const q=Q[ses.q];let h=`<div class="card"><h2>${q.n}</h2><h3>Calentamiento (8 min)</h3><ul class="mu"><li>3 min de marcha o saltos suaves</li><li>Círculos de hombros y cadera</li><li>2 rondas: 10 sentadillas, 5 flexiones inclinadas, 15 s colgado</li></ul>${tbtn(480,'Calentamiento')}</div>`;
@@ -216,7 +233,7 @@ let seen=xp(),seenM=new Set(medals().filter(m=>m.ok).map(m=>m.id));
 function celebrate(){const x=xp(),nuevas=medals().filter(m=>m.ok&&!seenM.has(m.id));nuevas.forEach(m=>seenM.add(m.id));
 if(x>seen||nuevas.length){const lv=v=>1+Math.floor(v/500),up=lv(x)>lv(seen),w=$('win');w.innerHTML=`<div><b style="display:block">${up?'¡Subiste de nivel!':x>seen?'¡Misión completada!':'¡Medalla!'}</b>${x>seen?`<h2>+${x-seen} XP${up?' · Nivel '+lv(x):''}</h2>`:''}${nuevas.map(m=>`<h2>${m.ic} ${m.n}</h2>`).join('')}<div class="mu">Toca para continuar</div></div>`;w.hidden=false;beep(660,.15);setTimeout(()=>beep(990,.15),160);setTimeout(()=>beep(1320,.4),320)}seen=x}
 function draw(){ambient();celebrate();$('title').textContent=tab==='hoy'?'Misiones':tab==='prog'?'Progreso':'Jefe';setTimeout(rtick);$('view').className='';$('view').innerHTML=ses&&tab==='hoy'?session():tab==='hoy'?home():tab==='prog'?progress():special()+boss().slice(header().length);
-$('nav').innerHTML=[['hoy','Misiones','⚔️'],['prog','Progreso','📈'],['jefe','Jefe','👹']].map(([k,n,ic])=>`<button class="${tab===k?'on':''}" data-a="tab" data-k="${k}"><span aria-hidden="true">${ic}</span>${n}</button>`).join('')}
+$('nav').innerHTML=[['hoy','Misiones','M6.5 7v10M17.5 7v10M3 10v4M21 10v4M6.5 12h11'],['prog','Progreso','M4 20V11M10 20V5M16 20v-6M22 20H2'],['jefe','Jefe','M4 8l4 4 4-7 4 7 4-4-2 11H6z']].map(([k,n,ic])=>`<button class="${tab===k?'on':''}" data-a="tab" data-k="${k}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${ic}"/></svg>${n}</button>`).join('')}
 let writing=Promise.resolve();
 function save(){S.u=Date.now();ls.set(KEY,S);if(ref){const copy=JSON.parse(JSON.stringify(S));writing=writing.then(()=>ref.set(copy)).then(()=>sync='Progreso guardado en tu cuenta.').catch(()=>sync='No se pudo guardar en la nube; queda en este teléfono.')}}
 let tm=null,ac=null;

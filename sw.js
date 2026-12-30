@@ -1,4 +1,4 @@
-const C='ascenso-1',F=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
+const C='ascenso-2',F=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','img/bug-0.jpg','img/bug-1.jpg','img/curl-0.jpg','img/curl-1.jpg','img/dom-0.jpg','img/dom-1.jpg','img/elev-0.jpg','img/elev-1.jpg','img/flex-0.jpg','img/flex-1.jpg','img/fondos2-0.jpg','img/fondos2-1.jpg','img/goblet-0.jpg','img/goblet-1.jpg','img/militar-0.jpg','img/militar-1.jpg','img/movil-0.jpg','img/plancha-1.jpg','img/puente-0.jpg','img/puente-1.jpg','img/remo-0.jpg','img/remo-1.jpg','img/rumano-0.jpg','img/rumano-1.jpg','img/zancada-0.jpg','img/zancada-1.jpg'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 self.addEventListener('activate',e=>e.waitUntil(clients.claim()));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return;

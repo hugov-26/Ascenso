@@ -68,6 +68,8 @@ A:{d:1,n:'Lunes · Fuerza de empuje',ex:['flex','fondos','militar','zancada','pl
 B:{d:3,n:'Miércoles · Tirón y core',ex:['dom','neg','remo','curl','elev'],fin:'6 min: cada minuto, 20 s colgado de la barra + 10 escaladores por pierna.'},
 C:{d:6,n:'Sábado · Cuerpo completo',ex:['goblet','rumano','dom','flex','remo','thruster'],fin:'Jefe de resistencia, 3 rondas suaves: 8 burpees sin salto, 12 sentadillas, 20 s plancha.'}};
 const E={
+salto:['Sentadilla con salto',3,5,5,5,90,null,'Hazlo tras el calentamiento. Aterriza suave, rodillas flexionadas. Para si hay dolor.'],
+rsalto:['Salto desde rodillas',3,3,3,5,90,null,'Sobre colchoneta firme. Aterriza suave. Si pierdes control o hay molestias, vuelve a la sentadilla con salto.'],
 fondos:['Fondos en barras',3,4,3,12,120,null,'Hombros abajo; baja solo hasta que los codos lleguen a 90°. Si no salen, salta arriba y baja en 4 segundos.'],
 flex:['Flexiones',4,8,6,20,75,null,'Cuerpo recto. Si llegas a 20, baja en 3 segundos.'],
 press:['Press en suelo con mancuernas',3,10,8,15,90,12,'Codos a unos 45° del cuerpo.'],
@@ -101,8 +103,10 @@ hang:{p:'bar',a:'91,54 100,62 101,38 102,14 100,100 101,116 102,132',b:'91,52 10
 sosten:{p:'dip',a:'100,28 100,43 101,64 102,84 98,86 108,110 86,122',b:'100,27 100,42 101,63 102,84 98,85 108,109 86,121',t:'Brazos estirados, hombros lejos de las orejas.'},
 bug:{dur:4,a:'38,118 54,120 54,98 54,76 96,120 96,90 124,90 96,90 124,90',b:'38,118 54,120 34,104 16,94 96,120 126,112 156,116 96,90 124,90',t:'Espalda pegada al suelo; estira brazo y pierna contrarios.'},
 puente:{a:'38,118 54,122 76,126 96,128 96,122 124,96 130,130',b:'38,118 54,122 76,126 96,128 94,100 124,94 130,130',t:'Sube la cadera apretando glúteos.'},
+salto:{a:'106,52 98,66 112,82 124,72 76,104 112,106 102,130',b:'100,2 100,18 104,40 108,60 100,60 101,84 96,108',t:'Baja a media sentadilla y salta; aterriza suave.'},
+rsalto:{a:'100,50 100,66 92,88 88,108 100,108 106,130 76,130',b:'106,40 98,54 112,70 124,60 78,92 112,94 102,122',t:'De rodillas, impulsa la cadera y cae en sentadilla sobre los pies.'},
 movil:{dur:4,a:'100,30 100,46 114,62 122,78 100,86 130,104 128,130 80,128 54,128',b:'116,34 114,50 126,66 130,84 114,92 140,104 128,130 90,128 62,128',t:'Rodilla apoyada: lleva la cadera y la rodilla delantera al frente.'}};
-const PH={flex:['flex-0','flex-1'],fondos:['fondos2-0','fondos2-1'],militar:['militar-0','militar-1'],zancada:['zancada-0','zancada-1'],plancha:['plancha-1'],dom:['dom-0','dom-1'],remo:['remo-0','remo-1'],curl:['curl-0','curl-1'],elev:['elev-0','elev-1'],goblet:['goblet-0','goblet-1'],rumano:['rumano-0','rumano-1'],bug:['bug-0','bug-1'],puente:['puente-0','puente-1'],movil:['movil-0'],hang:['dom-0'],sosten:['fondos2-1']};
+const PH={salto:['salto-0','salto-1'],flex:['flex-0','flex-1'],fondos:['fondos2-0','fondos2-1'],militar:['militar-0','militar-1'],zancada:['zancada-0','zancada-1'],plancha:['plancha-1'],dom:['dom-0','dom-1'],remo:['remo-0','remo-1'],curl:['curl-0','curl-1'],elev:['elev-0','elev-1'],goblet:['goblet-0','goblet-1'],rumano:['rumano-0','rumano-1'],bug:['bug-0','bug-1'],puente:['puente-0','puente-1'],movil:['movil-0'],hang:['dom-0'],sosten:['fondos2-1']};
 const photo=id=>PH[id]?`<div class="ph">${PH[id].map(f=>`<img src="img/${f}.jpg" alt="">`).join('')}</div>`:`<div class="ph draw">${art(id).split('<div')[0]}</div>`;
 const thumb=id=>PH[id]?`<img class="th" src="img/${PH[id][0]}.jpg" alt="">`:`<span class="th">${art(id).split('<div')[0]}</span>`;
 const fig=id=>PH[id]?photo(id)+`<div class="mu">${F[id].t}</div>`:art(id);
@@ -236,7 +240,7 @@ if(ses.view==='end')return `<div class="row top"><button data-a="list" aria-labe
 <div class="card"><h3>Vuelta a la calma</h3><div class="mu">5 min: estira pecho, espalda, cadera y piernas.</div>${tbtn(300,'Estiramiento')}</div><button class="p" data-a="finish">Completar misión</button>`;
 const next=Math.max(0,q.ex.findIndex(id=>cnt(id)<E[id][1])),started=q.ex.some(cnt);
 let h=`<div class="mu">RESUMEN DEL DÍA</div><h2 class="exn">${q.n}</h2><div class="card"><h3>Calentamiento (8 min)</h3><ul class="mu"><li>3 min de marcha o saltos suaves</li><li>Círculos de hombros y cadera</li><li>2 rondas: 10 sentadillas, 5 flexiones inclinadas, 15 s colgado</li></ul>${tbtn(480,'Calentamiento')}</div><div class="tl">`;
-q.ex.forEach((id,k)=>{const e=E[id],t=tt(id);h+=`<button class="item" data-a="go" data-i="${k}">${thumb(id)}<span><b>${e[0]}</b><em>${e[1]} series × ${t.r} ${unit(id)}</em><small>${cnt(id)}/${e[1]} hechas</small></span></button><div class="restchip">💧 Descanso ${e[5]} s</div>`});
+q.ex.forEach((id,k)=>{const e=E[id],t=tt(id);if(id==='salto')h+=`<div class="mu">🔒 Salto desde rodillas: ${jumpDays()}/3 sábados completados</div>`;h+=`<button class="item" data-a="go" data-i="${k}">${thumb(id)}<span><b>${e[0]}</b><em>${e[1]} series × ${t.r} ${unit(id)}</em><small>${cnt(id)}/${e[1]} hechas</small></span></button><div class="restchip">💧 Descanso ${e[5]} s</div>`});
 return h+`</div><button class="p" data-a="go" data-i="${next}">${started?'Continuar':'Empezar'} entrenamiento</button><button data-a="end" style="width:100%;margin-top:8px">Ir al remate y terminar</button><button data-a="cancel" style="width:100%;margin-top:8px">${ses.ask?'Toca otra vez para descartar':'Abandonar'}</button>`}
 function progress(){let h=header()+calendar()+medalView()+`<div class="card"><h2>Atributos</h2>`;
 for(const [k,n] of [['fue','Fuerza'],['res','Resistencia'],['core','Core']])h+=`<div class="row"><span>${n}</span><b>${stat(k)}</b></div><div class="bar"><i style="width:${Math.min(100,stat(k))}%"></i></div>`;
@@ -270,7 +274,9 @@ return `<svg viewBox="0 -30 340 290" aria-hidden="true" style="width:min(86vw,36
 <path d="M92 172Q118 160 140 178M142 214Q190 200 222 160" fill="none" stroke="#8f5a3a" stroke-width="3"/></g></svg>`})();
 function celebrate(){const x=xp(),nuevas=medals().filter(m=>m.ok&&!seenM.has(m.id));nuevas.forEach(m=>seenM.add(m.id));
 if(x>seen||nuevas.length){const lv=v=>1+Math.floor(v/500),up=lv(x)>lv(seen),w=$('win');w.innerHTML=`<div>${FIST}<b style="display:block">${up?'¡Subiste de nivel!':x>seen?'¡Misión completada!':'¡Medalla!'}</b>${x>seen?`<h2>+${x-seen} XP${up?' · Nivel '+lv(x):''}</h2>`:''}${nuevas.map(m=>`<h2>${m.ic} ${m.n}</h2>`).join('')}<div class="mu">Toca para continuar</div></div>`;w.hidden=false;beep(660,.15);setTimeout(()=>beep(990,.15),160);setTimeout(()=>beep(1320,.4),320)}seen=x}
-function draw(){ambient();celebrate();document.body.classList.toggle('play',!!(ses&&tab==='hoy'&&ses.view));$('title').textContent=tab==='hoy'?'Misiones':tab==='prog'?'Progreso':'Jefe';setTimeout(rtick);$('view').className='';$('view').innerHTML=ses&&tab==='hoy'?session():tab==='hoy'?home():tab==='prog'?progress():special()+boss().slice(header().length);
+const jumpDays=()=>S.log.filter(l=>l.q==='C'&&l.j).length;
+function setJump(){Q.C.ex=[jumpDays()>=3?'rsalto':'salto',...Q.C.ex.filter(x=>x!=='salto'&&x!=='rsalto')]}
+function draw(){setJump();ambient();celebrate();document.body.classList.toggle('play',!!(ses&&tab==='hoy'&&ses.view));$('title').textContent=tab==='hoy'?'Misiones':tab==='prog'?'Progreso':'Jefe';setTimeout(rtick);$('view').className='';$('view').innerHTML=ses&&tab==='hoy'?session():tab==='hoy'?home():tab==='prog'?progress():special()+boss().slice(header().length);
 $('nav').innerHTML=[['hoy','Misiones','M6.5 7v10M17.5 7v10M3 10v4M21 10v4M6.5 12h11'],['prog','Progreso','M4 20V11M10 20V5M16 20v-6M22 20H2'],['jefe','Jefe','M4 8l4 4 4-7 4 7 4-4-2 11H6z']].map(([k,n,ic])=>`<button class="${tab===k?'on':''}" data-a="tab" data-k="${k}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${ic}"/></svg>${n}</button>`).join('')}
 let writing=Promise.resolve();
 function save(){S.u=Date.now();ls.set(KEY,S);if(ref){const copy=JSON.parse(JSON.stringify(S));writing=writing.then(()=>ref.set(copy)).then(()=>sync='Progreso guardado en tu cuenta.').catch(()=>sync='No se pudo guardar en la nube; queda en este teléfono.')}}
@@ -291,7 +297,7 @@ S.t[id]=t}
 if(!sets&&!ses.fin){ses=null;ls.set(SK,null);return}
 s.res=(ses.fin?3:0)+Math.floor(sets/6);
 const total=q.ex.reduce((a,i)=>a+E[i][1],0),full=sets===total&&ses.fin;
-S.log.push({id:Date.now(),q:ses.q,xp:sets*10+(ses.fin?50:0)+(full?100:0),s});ses=null;ls.set(SK,null);save();tab='prog'}
+S.log.push({id:Date.now(),q:ses.q,xp:sets*10+(ses.fin?50:0)+(full?100:0),s,...(ses.q==='C'&&['salto','rsalto'].some(x=>(ses.done[x]||[]).filter(v=>v!=null).length===3)?{j:1}:{})});ses=null;ls.set(SK,null);save();tab='prog'}
 document.addEventListener('toggle',ev=>{const k=ev.target.dataset&&ev.target.dataset.fig;if(k)ev.target.open?seenFig.add(k):seenFig.delete(k)},true);
 $('win').onclick=()=>$('win').hidden=true;
 document.addEventListener('click',ev=>{if(ev.target.closest('#full')){const fail=()=>$('full').textContent='No disponible';try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(fail)}catch(e){fail()}return}
